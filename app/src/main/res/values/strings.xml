@@ -200,7 +200,9 @@
     <string name="parted_lost_far_advice">Check that both this phone and %1$s\'s are online, then rejoin.</string>
     <string name="parted_unreachable">Could not reach %1$s.</string>
     <string name="parted_unreachable_advice">Check that this phone is on the same Wi-Fi as %1$s\'s, or on its hotspot.</string>
-    <string name="parted_unreachable_far_advice">Check that this phone is online and %1$s\'s table is still open. If it is, the invite may be an old one, or %1$s\'s router may not be letting friends in.</string>
+    <string name="parted_unreachable_far_advice">Check that this phone is online and %1$s\'s table is still open. If you are on the same Wi-Fi, tap “Join a table nearby” instead. Otherwise the invite may be an old one, or %1$s\'s router may not be letting friends in.</string>
+    <string name="parted_old_invite">This invite is an old one.</string>
+    <string name="parted_old_invite_advice">It was to a table that has closed. Ask %1$s for a new invite.</string>
     <string name="parted_rejoin">Rejoin</string>
     <string name="parted_ok">OK</string>
 

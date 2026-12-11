@@ -1,5 +1,6 @@
 package com.sqftware.gamenight.transport.internet
 
+import com.sqftware.gamenight.platform.OldInviteException
 import com.sqftware.gamenight.platform.PROTOCOL
 import com.sqftware.gamenight.platform.Parting
 import com.sqftware.gamenight.platform.PublicAddress
@@ -11,11 +12,11 @@ import com.sqftware.gamenight.platform.parted
 import com.sqftware.gamenight.platform.place
 import com.sqftware.gamenight.platform.visit
 import com.sqftware.gamenight.table.Countdown
+import com.sqftware.gamenight.transport.socket.UnreachableException
 import com.sqftware.gamenight.transport.socket.freePort
 import com.sqftware.gamenight.transport.socket.visitOverSocket
 import io.ktor.server.response.respondText
 import io.ktor.server.routing.get
-import java.io.IOException
 import java.net.URI
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -67,7 +68,7 @@ class DirectInternetTest {
         val real = Invite.read(invite)!!
         val forged = internet.tableAt(Invite(real.door, Invite.newSecret(), sign).code)!!
 
-        assertTrue(runCatching { internet.visit(forged) { } }.exceptionOrNull() is IOException)
+        assertTrue(runCatching { internet.visit(forged) { } }.exceptionOrNull() is OldInviteException)
 
         val heard = visitOverSocket("127.0.0.1", port) { line ->
             line.send("""{"type":"join","protocol":$PROTOCOL,"wire":$TABLE_WIRE,"name":"Bea"}""")
@@ -100,6 +101,9 @@ class DirectInternetTest {
         var invite = ""
         invited { invite = it }
 
-        runBlocking { assertTrue(runCatching { internet.visit(internet.tableAt(invite)!!) { } }.exceptionOrNull() is IOException) }
+        suspend fun failure() = runCatching { internet.visit(internet.tableAt(invite)!!) { } }.exceptionOrNull()
+
+        runBlocking { assertTrue(failure() is UnreachableException) }
+        invited { assertTrue("not even at the next one", failure() is OldInviteException) }
     }
 }

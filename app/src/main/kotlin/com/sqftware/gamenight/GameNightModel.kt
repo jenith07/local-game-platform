@@ -357,7 +357,7 @@ class GameNightModel(
 
     /** Leaves a table being visited: for another, when it would not have this phone, and otherwise for home. */
     fun leave(visiting: Screen.Visiting) = when (visiting.visited.visit.value.parted) {
-        Parting.FULL, Parting.UNDER_WAY, Parting.OTHER_VERSION, Parting.UNREACHABLE -> show(visiting.from)
+        Parting.FULL, Parting.UNDER_WAY, Parting.OTHER_VERSION, Parting.UNREACHABLE, Parting.OLD_INVITE -> show(visiting.from)
         Parting.ENDED, Parting.LOST, null -> home()
     }
 }

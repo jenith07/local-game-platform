@@ -2,6 +2,7 @@ package com.sqftware.gamenight.transport.internet
 
 import com.sqftware.gamenight.platform.Connection
 import com.sqftware.gamenight.platform.Internet
+import com.sqftware.gamenight.platform.OldInviteException
 import com.sqftware.gamenight.platform.OpenTable
 import com.sqftware.gamenight.platform.PublicAddress
 import com.sqftware.gamenight.platform.Sign
@@ -47,6 +48,10 @@ class DirectInternet(private val router: Router, private val port: Int = PORT, p
     override suspend fun <T> visit(table: OpenTable, visit: suspend (Connection) -> T): T {
         val invite = Invite.read(table.id) ?: throw IOException("No invite leads to ${table.id}")
 
-        return visitOverSocket(invite.door.host, invite.door.port, ASK_EVERY) { line -> line.sealed(invite.secret, End.GUEST, visit) }
+        try {
+            return visitOverSocket(invite.door.host, invite.door.port, ASK_EVERY) { line -> line.sealed(invite.secret, End.GUEST, visit) }
+        } catch (reopened: OtherSecretException) {
+            throw OldInviteException()
+        }
     }
 }

@@ -234,6 +234,17 @@ class StayTest {
     }
 
     @Test
+    fun aGuestWhoseHostHasOpenedAnotherTableIsToldSoAtOnce() = runTest {
+        val staying = stay { times, visit -> if (times == 1) reachTheRoom(visit) else throw OldInviteException() }
+        dropTheLine()
+
+        staying.join()
+
+        assertEquals(Parting.OLD_INVITE, now.parted)
+        assertEquals(listOf(0L, 2_000L), asked)
+    }
+
+    @Test
     fun aGuestThatLeavesWhileItHasNoLineAsksNoMore() = runTest {
         val staying = stay { times, visit -> if (times == 1) reachTheRoom(visit) else throw IOException("out of range") }
         dealt()

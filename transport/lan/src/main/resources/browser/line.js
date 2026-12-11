@@ -73,7 +73,7 @@ export class Line {
             isAnswered = true;
             if (socket === this.#socket) this.#heard(message);
         };
-        socket.onclose = ({ code }) => this.#down(socket, isAnswered && code === SEAT_TAKEN);
+        socket.onclose = ({ code, isOldInvite }) => this.#down(socket, isOldInvite ? 'OLD_INVITE' : isAnswered && code === SEAT_TAKEN && 'ELSEWHERE');
     }
 
     #heard(message) {
@@ -117,13 +117,14 @@ export class Line {
         return this.#shown.find(({ version }) => version >= since)?.at ?? performance.now();
     }
 
-    #down(socket, isSeatTaken = false) {
+    /** The line has gone, for good when there is a `why`. */
+    #down(socket, why) {
         if (socket !== this.#socket) return;
 
         const { place, returning = Date.now() } = this.state;
 
-        if (isSeatTaken) {
-            this.#part('ELSEWHERE');
+        if (why) {
+            this.#part(why);
         } else if (!place) {
             this.#part('UNREACHABLE');
         } else if (Date.now() - returning > PATIENCE) {

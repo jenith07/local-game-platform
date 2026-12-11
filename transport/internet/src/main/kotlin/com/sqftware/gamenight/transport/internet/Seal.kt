@@ -28,8 +28,11 @@ private val HELLO_WITHIN = 5.seconds
 
 internal enum class End { HOST, GUEST }
 
-/** Whoever is at the other end of a line does not know the secret that this end does. */
-internal class StrangerException : IOException("The other end does not know the secret")
+/** Whoever is at the other end of a line has not shown that it knows the secret that this end does. */
+internal open class StrangerException : IOException("The other end does not know the secret")
+
+/** The other end seals what it says, but by another secret. */
+internal class OtherSecretException : StrangerException()
 
 internal fun randomBytes(count: Int) = ByteArray(count).also(SecureRandom()::nextBytes)
 
@@ -58,12 +61,15 @@ private suspend fun Connection.greet(inbox: ReceiveChannel<String>, secret: Byte
 
     val hellos = if (end == End.HOST) mine + theirs else theirs + mine
     val other = End.entries.single { it != end }
-    val line = SealedLine(this, inbox, Seal(secret, end, hellos), Seal(secret, other, hellos))
+    val opening = Seal(secret, other, hellos)
+    val line = SealedLine(this, inbox, Seal(secret, end, hellos), opening)
 
     // Only the secret makes the keys, so a first message that can be opened shows its sender knows it
     line.send("")
 
-    return line.takeIf { it.receive() == "" }
+    val first = inbox.receiveCatching().getOrNull() ?: return null
+
+    return if (opening.open(first) == "") line else throw OtherSecretException()
 }
 
 /** Seals what [sender] says, or opens it at the other end. */
@@ -104,10 +110,8 @@ private class SealedLine(private val line: Connection, private val inbox: Receiv
     // Messages must go out in the order they were numbered
     private val sending = Mutex()
 
-    suspend fun receive(): String? = inbox.receiveCatching().getOrNull()?.let(theirs::open)
-
     override val incoming: Flow<String> = flow {
-        while (true) emit(receive() ?: break)
+        while (true) emit(inbox.receiveCatching().getOrNull()?.let(theirs::open) ?: break)
     }
 
     override suspend fun send(message: String) = sending.withLock { line.send(mine.seal(message)) }

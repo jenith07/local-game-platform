@@ -45,6 +45,7 @@ class PartedScreenTest {
             (anns to Parting.ENDED) to listOf("Ann closed the table."),
             (anns to Parting.UNREACHABLE) to listOf("Could not reach Ann's table."),
             (anns to Parting.LOST) to listOf("Lost the connection to Ann's table."),
+            (anns.copy(far = true) to Parting.OLD_INVITE) to listOf("This invite is an old one.", "It was to a table that has closed. Ask Ann for a new invite."),
             // A name starts a sentence as its player wrote it
             (OpenTable("a", Sign("ann", "War")) to Parting.ENDED) to listOf("ann closed the table."),
             (typed to Parting.FULL) to listOf("The table at 10.0.2.2 is full."),

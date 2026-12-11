@@ -95,13 +95,17 @@ class Guest(private val clock: TimeSource = TimeSource.Monotonic) {
 
     /**
      * As [join], except that once seated, a guest whose line goes down asks for its seat back, for as long as [patience],
-     * each time over a new line from [reach], which fails with an [IOException] if there is none to be had.
+     * each time over a new line from [reach], which fails as [Route.visit] does if there is none to be had.
      */
     suspend fun stay(name: String, key: String?, patience: Duration, reach: suspend (suspend (Connection) -> Unit) -> Unit) = untilParted(key) {
-        suspend fun visit(key: String?) = try {
-            reach { line -> follow(line, name, key) }
-        } catch (unreachable: IOException) {
-            // As good as a line that went down at once
+        suspend fun visit(key: String?) {
+            try {
+                reach { line -> follow(line, name, key) }
+            } catch (old: OldInviteException) {
+                parted(Parting.OLD_INVITE)
+            } catch (unreachable: IOException) {
+                // As good as a line that went down at once
+            }
         }
 
         visit(key)

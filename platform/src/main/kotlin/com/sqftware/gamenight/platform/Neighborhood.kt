@@ -23,7 +23,7 @@ interface Route {
     /** The table a guest means by [typed], or null when that could not name one. Only a [visit] learns whether it is there. */
     fun tableAt(typed: String): OpenTable?
 
-    /** Runs [visit] with a line to [table], which is closed when it returns. */
+    /** Runs [visit] with a line to [table], which is closed when it returns. Fails with an [OldInviteException] if another has taken its place. */
     suspend fun <T> visit(table: OpenTable, visit: suspend (Connection) -> T): T
 }
 

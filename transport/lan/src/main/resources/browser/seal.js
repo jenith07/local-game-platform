@@ -77,7 +77,7 @@ export class SealedSocket {
             data = this.#theirs.open(sealed);
         } catch {
             this.close();
-            this.onclose({});
+            this.onclose({ isOldInvite: !this.#isOpen });
             return;
         }
 

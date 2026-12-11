@@ -118,6 +118,7 @@ function parted({ place, parted: why }, act) {
         ENDED: [`${host} closed the table.`, '', 'Try again'],
         LOST: ['Lost the connection to the table.', network, 'Rejoin'],
         UNREACHABLE: ['Could not reach the table.', network, 'Try again'],
+        OLD_INVITE: ['This invite is an old one.', 'It was to a table that has closed. Ask the host for a new invite.', 'Try again'],
         ELSEWHERE: ['You are at this table in another window.', '', 'Play here'],
     }[why];
 

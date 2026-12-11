@@ -29,6 +29,9 @@ enum class Parting {
 
     /** As [LOST], for a guest that has had no seat there. */
     UNREACHABLE,
+
+    /** The host has opened another table since the one the guest was invited to. Never sent either. */
+    OLD_INVITE,
 }
 
 /** Raised with any change to the messages below that an app from before it could not read, such as a new kind of message. */
