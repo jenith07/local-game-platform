@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -55,6 +56,7 @@ import com.sqftware.gamenight.table.SideScore
 import com.sqftware.gamenight.table.Sound
 import com.sqftware.gamenight.table.Suit
 import com.sqftware.gamenight.table.TableView
+import com.sqftware.gamenight.ui.pieces.look
 import com.sqftware.gamenight.ui.HowToPlayMark
 import com.sqftware.gamenight.ui.LocalWording
 import com.sqftware.gamenight.ui.Mark
@@ -108,7 +110,7 @@ fun GameTable(
 
     @Composable
     fun Controls(seat: SeatUi, modifier: Modifier = Modifier, mark: @Composable () -> Unit = {}) =
-        ControlRow(seat, ui, touches.offers.getValue(seat.seat), { touches.onMove(seat.seat, it) }, { touches.onChoose(seat.seat, it) }, hasFacts = ui.view.facts.any { !plan.isTight || seat.seat in it.seats } && plan.lanes.isEmpty(), modifier, mark)
+        ControlRow(seat, ui, touches.offers.getValue(seat.seat), { touches.onMove(seat.seat, it) }, { touches.onChoose(seat.seat, it) }, { touches.onKey(seat.seat, it) }, hasFacts = ui.view.facts.any { !plan.isTight || seat.seat in it.seats } && plan.lanes.isEmpty(), modifier, mark)
 
     @Composable
     fun FarSeats(strip: Strip, corner: Dp = 0.dp, most: Int = Int.MAX_VALUE) {
@@ -258,10 +260,10 @@ private fun Strips(plan: TablePlan, strips: List<Strip>, board: Board?, ui: Tabl
         val said = type.titleMedium.height() + print * lines + Gap * (strips.size + lines) + seated
         val room = maxHeight - said - Gap - if (plan.shared in strips) MiddleRoom else 0.dp
         val sheet = ui.view.sheet?.let { it.height(plan.seats.size, maxWidth, room) + Gap } ?: 0.dp
-        val pegged = if (plan.pegBoard == null) 0.dp else min(maxWidth / PEG_BOARD_ASPECT, room / 3) + Gap
+        val wholes = Wholes(plan.wholes, maxWidth, room)
         val boarded = board?.let { it.height(maxWidth, room - plan.besideBoard) + Gap } ?: 0.dp
         val lanes = if (plan.lanes.isEmpty()) 0.dp else lanesHeight(plan.lanes.size, room) + Gap
-        val middle = plan.middleCard(maxWidth, maxHeight - said - sheet - pegged - boarded - lanes, name, strips)
+        val middle = plan.middleCard(maxWidth, maxHeight - said - sheet - wholes.height - boarded - lanes, name, strips)
         val (ours, theirs) = ui.view.scores.partition { plan.near.seat in it.side }
 
         Column(Modifier.fillMaxSize(), Arrangement.spacedBy(Gap, Alignment.CenterVertically)) {
@@ -287,7 +289,7 @@ private fun Strips(plan: TablePlan, strips: List<Strip>, board: Board?, ui: Tabl
                 Across(it, Alignment.TopCenter)
             }
             Across(plan.farMiddle, Alignment.BottomCenter)
-            plan.pegBoard?.let { PegBoard(it, touches.piles[it.id], Modifier.height(pegged - Gap).align(Alignment.CenterHorizontally)) }
+            if (plan.wholes.isNotEmpty()) wholes.Draw(ui, touches, Modifier.align(Alignment.CenterHorizontally))
             board?.let { BoardCells(it, ui.seats, touches.piles, Modifier.fillMaxWidth().height(boarded - Gap)) }
             Across(plan.shared, Alignment.Center, ours, theirs)
             Words(ui.view.notice, ui.seats, Modifier.alpha(if (plan.board == null || LocalFlight.current.isSeen) 1f else 0f))

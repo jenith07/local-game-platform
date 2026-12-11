@@ -18,7 +18,7 @@ const GLIMPSE = 150;
 // What is heard as a piece of each kind comes to another pile
 const CHECKER = sound('checker', 3);
 const FLAP = sound('flap', 3);
-const MOVED = { DOMINO: sound('tile', 4), CHECKER, MARK: CHECKER, CHESSMAN: CHECKER, BLOCK: CHECKER, TOKEN: CHECKER, PEG: CHECKER, COIN: sound('coin', 1), GEM: sound('gem', 1), PIN: sound('pin', 1), FLAP, PORTRAIT: FLAP };
+const MOVED = { DOMINO: sound('tile', 4), CHECKER, MARK: CHECKER, CHESSMAN: CHECKER, BLOCK: CHECKER, TOKEN: CHECKER, PEG: CHECKER, COIN: sound('coin', 1), GEM: sound('gem', 1), PIN: sound('pin', 1), PAPER: sound('pen', 3), FLAP, PORTRAIT: FLAP };
 
 // What a click on a place in a notebook writes there, after what is there now, as the app's Notebook has it
 const MARKS = ['', '✗', '✓'];
@@ -26,7 +26,7 @@ const MARKS = ['', '✗', '✓'];
 const CHIPS = sound('chips', 6);
 
 // What is heard with what the game says
-const SAID = { KNOCK: sound('knock', 1), BUST: sound('bust', 1), CHEER: sound('cheer', 1) };
+const SAID = { KNOCK: sound('knock', 1), BUST: sound('bust', 1), CHEER: sound('cheer', 1), TIME_UP: sound('time_up', 1) };
 
 // And as one is taken off a board, turned over on it or dropped into it
 const TAKEN = sound('taken', 3);
@@ -82,7 +82,7 @@ const act = {
         made = move;
         if (peeking) act.peek();
         // A score was chosen for the dice as they lay
-        if (move.type === 'roll') chosen = null;
+        if (['roll', 'write'].includes(move.type)) chosen = null;
         spent = move.type === 'play';
         line.play(move);
     },
@@ -113,6 +113,22 @@ const act = {
     choose(move) {
         chosen = move;
         show();
+    },
+
+    key(key) {
+        const now = offer();
+
+        if (now?.keys.has(key)) act.play(now.keys.get(key));
+        else if (key === 'Enter' && now?.written) act.play(now.written);
+        else if (key !== 'Enter' && now?.typed) act.choose(now.type(key));
+    },
+
+    /** Writes down what has been typed, or if it is not enough, has it all typed anew. */
+    write() {
+        const { written } = offer();
+
+        if (written) act.play(written);
+        act.choose(null);
     },
 
     sort() {
@@ -247,6 +263,8 @@ function offer() {
     return showing && new Offer(showing.view, line.state.returning ? [] : showing.moves, picked, chosen);
 }
 
+const isTyped = () => line.state.showing?.view.hasKeyboard || offer()?.typed;
+
 const order = () => localStorage.getItem(`order:${line.state.place?.game}`) ?? (line.state.showing?.view.bySuit ? 'suit' : 'rank');
 
 /** What this seat has marked in its notebook in this game. */
@@ -264,7 +282,7 @@ function show() {
     const now = offer();
 
     picked = now?.pick ?? null;
-    chosen = now?.score ?? now?.bid ?? null;
+    chosen = now?.score ?? now?.bid ?? now?.typed ?? null;
     Object.assign(document.documentElement.dataset, place?.look, { deck: showing?.view.deck ?? '', allFace: ALL_FACE.includes(showing?.view.deck), prints: showing?.view.deck in PRINTS });
     document.title = showing?.toAct.includes(place.seat) ? 'Your turn · Game Night' : 'Game Night';
     draw(document.getElementById('page'), { ...line.state, showing }, now, { reading, order: order(), medium, notes: noting && notes().marks }, act);
@@ -282,6 +300,23 @@ isWide.addEventListener('change', show);
 // A page loaded again goes back to the table it was at
 if (sessionStorage.getItem('joined')) act.rejoin();
 else show();
+
+// A button that is clicked does not take the focus, which it would keep as something else
+addEventListener('mousedown', (event) => {
+    if (isTyped() && event.target.closest('button')) event.preventDefault();
+});
+
+addEventListener('keydown', (event) => {
+    const { key, ctrlKey, metaKey, altKey, target } = event;
+    const presses = ['Enter', ' '].includes(key) && target.closest('button, a');
+    if (reading || ctrlKey || metaKey || altKey || presses || target.matches('input')) return;
+
+    const name = key.length === 1 ? key.toUpperCase() : key;
+    if (!isTyped() || !/^([A-Z ]|Enter|Backspace)$/.test(name)) return;
+
+    event.preventDefault();
+    act.key(name);
+});
 
 document.addEventListener('visibilitychange', () => {
     if (document.hidden && peeking) act.peek();

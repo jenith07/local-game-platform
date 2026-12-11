@@ -131,9 +131,9 @@ a { color: var(--gold); }
 .over { position: fixed; inset: 0; z-index: 3; overflow: auto; background: #000a; }
 /* The last play is seen before the result covers it */
 .late { animation: appear .3s 1s both; }
-.table:has(.board) > .late { display: flex; animation-delay: 2.5s; background: #0006; }
+.table:has(.board, .paper, .peg-board) > .late { display: flex; animation-delay: 2.5s; background: #0006; }
 /* And most of its board after that */
-.table:has(.board) > .late .sheet { gap: 8px; margin: auto auto 12px; padding: 18px 28px; }
+.table:has(.board, .paper, .peg-board) > .late .sheet { gap: 8px; margin: auto auto 12px; padding: 18px 28px; }
 @keyframes appear { from { opacity: 0; visibility: hidden; } }
 
 /* The table */
@@ -316,16 +316,18 @@ button.name { border: 0; padding: 0 10px; margin: 0 -10px; background: none; col
 .table:has(.board) :is(.far, .near) .card.empty { height: var(--card); border-radius: 50%; }
 @media (max-width: 480px) {
     /* With a line to themselves whether there are any or not, for the board to stay where it is */
-    .table:has(.board) .buttons { flex: 0 0 100%; flex-wrap: nowrap; min-height: 42px; }
-    .table:has(.board) .buttons button { padding-inline: 12px; white-space: nowrap; }
+    .table:has(.board, .keyboard) .buttons { flex: 0 0 100%; flex-wrap: nowrap; min-height: 42px; }
+    .table:has(.board, .keyboard) .buttons button { padding-inline: 12px; white-space: nowrap; }
 }
 /* On a phone on its side, beside all the rest */
 @media (orientation: landscape) and (max-height: 520px) {
-    .table:has(.squares, .slanted, .tray, .pegholes) { display: grid; grid: auto auto 1fr / auto minmax(0, 1fr); gap: 6px 16px; }
-    .table:has(.squares, .slanted, .tray, .pegholes) .shared { grid-area: 1 / 1 / 4; }
-    .table:has(.squares, .slanted, .tray, .pegholes) .near { justify-content: flex-end; }
+    .table:has(.squares, .slanted, .tray, .pegholes, .paper) { display: grid; grid: auto auto 1fr / auto minmax(0, 1fr); gap: 6px 16px; }
+    .table:has(.squares, .slanted, .tray, .pegholes, .paper) .shared { grid-area: 1 / 1 / 4; }
+    .table:has(.squares, .slanted, .tray, .pegholes, .paper) .near { justify-content: flex-end; }
     .board:is(.squares, .slanted) { --card: calc((100dvh - 64px) / var(--rows)); }
     .table .board:is(.tray, .pegholes) { --least: 0px; --room: calc((100dvh - 64px) / var(--rows)); }
+    .shared .paper { --rest: 80px; max-width: 46vw; }
+    .keyboard button { height: 36px; }
 }
 :is(.squares, .poster, .painted) .cell { align-items: center; justify-content: center; border-radius: 0; }
 /* Or two quick taps would zoom */
@@ -870,7 +872,7 @@ body::before, .pig i { background: url(pigs.webp) 0 0 / 600% 400%; }
 
 .bidder { display: flex; align-items: center; gap: 8px; --card: 38px; }
 .bidder > button:not(.card) { width: 40px; height: 40px; padding: 0; font-size: 1.3rem; }
-.bidder > button:disabled { opacity: .4; cursor: default; }
+:is(.bidder, .buttons, .keyboard) button:disabled { opacity: .4; cursor: default; }
 .bidder strong { min-width: 1.4em; font-size: 1.5rem; text-align: center; }
 .bidder .card, .worths .card { margin: 0; }
 .bidder > .trump { border-radius: 8px; background: var(--cream); color: var(--ink); }
@@ -968,3 +970,41 @@ button.card.can:hover { transform: translateY(-4px); }
 .peg-board .peg.on-1 { stroke: #4f8dff; }
 .peg-board .peg.on-2 { stroke: #4ccb72; }
 .peg-board .peg.edge { stroke: #1a0f08; stroke-width: .8; }
+
+.paper { --rest: 415px; width: min(100%, 560px, max(130px, 100dvh - var(--rest)) / .9); aspect-ratio: 100 / 90; border-radius: 3px; background: #f6f4ee; box-shadow: 0 3px 10px #0008; fill: none; stroke: #1e1e26; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 480px) { .paper { --rest: 445px; } }
+@media (max-width: 600px) { .far:has(> :nth-child(5)) ~ .shared .paper { --rest: 490px; } }
+.paper .rules { stroke: #b9cbe0; stroke-width: .25; }
+.paper .margin { stroke: #e58aa8; stroke-width: .3; }
+@media (prefers-reduced-motion: no-preference) { .paper .stroke { animation: pen .5s ease-in-out; } }
+@keyframes pen { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
+
+.keyboard { order: 1; flex-basis: 100%; display: grid; gap: 5px; }
+.keyboard > div { display: flex; justify-content: center; gap: 4px; }
+.keyboard button { flex: 0 1 52px; min-width: 0; height: 44px; padding: 0; border-radius: 6px; background: var(--felt-highest); font-weight: 600; touch-action: manipulation; }
+.keyboard button.wide { flex-basis: 78px; font-size: .85rem; }
+.controls > .typed { order: -1; flex-basis: 100%; }
+.typed { height: 2.1rem; font-size: min(1.4rem, 120vw / var(--letters)); line-height: 2.1rem; font-weight: 700; letter-spacing: .15em; text-align: center; white-space: pre; }
+
+/* Letter dice in a tray, so far apart, and a list of words under it */
+.table:has(.letters) { --pitch: clamp(38px, min((100vw - 36px) / 5.4, (100dvh - 305px) / 7), 84px); }
+.letters { display: flex; align-items: flex-end; gap: calc(var(--pitch) * .3); }
+.shaker { position: relative; display: grid; grid-template-columns: repeat(4, var(--pitch)); grid-auto-rows: var(--pitch); padding: calc(var(--pitch) * .3); border-radius: calc(var(--pitch) * .38); touch-action: none; user-select: none;
+    background: linear-gradient(#00305f8c, #00305f8c) content-box, linear-gradient(#2a8dd0, #0a6fb5); box-shadow: 0 calc(var(--pitch) * .06) #00305f, 0 5px 12px #0008; }
+.letter-die, .letter-die:hover { margin: 7%; padding: 0; border: 0; border-radius: 22%; background: radial-gradient(circle at 30% 30%, #fff, #efece2 60%) padding-box; box-shadow: inset 0 0 0 calc(var(--pitch) * .03) #c3bfb2, 0 2px 2px #00305f99; rotate: var(--askew); color: #24307a; font: 700 calc(var(--pitch) * .53)/1 Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; opacity: 1; }
+.letter-die.spelled, .letter-die.spelled:hover { background: radial-gradient(circle at 30% 30%, #fff, #ffd65c 60%); box-shadow: inset 0 0 0 calc(var(--pitch) * .03) #d9a63a, 0 2px 2px #00305f99; }
+.letter-die.barred > b { text-decoration: underline calc(var(--pitch) * .045); text-underline-offset: 8%; }
+.trail { position: absolute; inset: 0; pointer-events: none; fill: none; stroke: #e8961e80; stroke-width: .12; stroke-linecap: round; stroke-linejoin: round; }
+.lidded::after { content: ''; position: absolute; inset: 3%; border: 3px solid #fffc; border-radius: calc(var(--pitch) * .5); background: linear-gradient(135deg, #0000 22%, #fff8 22% 27%, #0000 27%), #ddf1f866; }
+.sand { width: calc(var(--pitch) * .5); height: calc(var(--pitch) * 2.2); }
+.sand .glass { fill: #fff5; stroke: #bfe6f255; stroke-width: 1; }
+.sand :is(.above, .below, .thread) { fill: #ede6d8; }
+.sand .thread { stroke: #ede6d8; stroke-width: .6; }
+.sand .above { transform-origin: 7px 30.5px; transform: scaleY(var(--left)); }
+.sand .below { transform-origin: 7px 56px; transform: scaleY(calc(1 - var(--left))); }
+.sand .caps { fill: #0a6fb5; }
+.paper.list { width: calc(var(--pitch) * 5.4); aspect-ratio: 100 / 42; }
+@media (orientation: landscape) and (max-height: 520px) {
+    .table:has(.letters) { --pitch: calc((100dvh - 150px) / 4.6); }
+    .table:has(.letters) .shared .paper { width: 34vw; }
+}

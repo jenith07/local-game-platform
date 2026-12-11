@@ -6,10 +6,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.ContentScale
@@ -30,6 +32,9 @@ internal class Paints(val fill: Brush?, val stroke: Brush?, val width: Float)
 /** A symbol of an SVG made of them. */
 internal class Picture(private val symbol: Element) {
     private val drawings = mutableMapOf<Any, ImageVector>()
+
+    /** Of one that is a single path. */
+    val path: Path get() = PathParser().parsePathString(symbol.all("path").single().getAttribute("d")).toPath()
 
     /** With [ink] for whatever it leaves the color of open. */
     fun drawnIn(ink: Color): ImageVector =

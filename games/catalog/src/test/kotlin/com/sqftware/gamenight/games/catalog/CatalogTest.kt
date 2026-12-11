@@ -3,6 +3,7 @@ package com.sqftware.gamenight.games.catalog
 import com.sqftware.gamenight.games.backgammon.Backgammon
 import com.sqftware.gamenight.games.blackjack.Blackjack
 import com.sqftware.gamenight.games.bs.Bs
+import com.sqftware.gamenight.games.boggle.Boggle
 import com.sqftware.gamenight.games.bridge.Bridge
 import com.sqftware.gamenight.games.checkers.Checkers
 import com.sqftware.gamenight.games.chess.Chess
@@ -19,6 +20,7 @@ import com.sqftware.gamenight.games.ginrummy.GinRummy
 import com.sqftware.gamenight.games.gofish.GoFish
 import com.sqftware.gamenight.games.golf.Golf
 import com.sqftware.gamenight.games.guesswho.GuessWho
+import com.sqftware.gamenight.games.hangman.Hangman
 import com.sqftware.gamenight.games.hearts.Hearts
 import com.sqftware.gamenight.games.indianpoker.IndianPoker
 import com.sqftware.gamenight.games.jiujitsu.PsychologicalJiuJitsu
@@ -91,12 +93,12 @@ class CatalogTest {
         val (passed, open) = Catalog.filter { it.takesTurns }.partition { it.isPassedAround }
 
         assertEquals(listOf(Backgammon, Blackjack, Checkers, Chess, FourInARow, Golf, Mancala, NoccaNocca, Reversi, UltimateTicTacToe, War), open)
-        assertEquals(listOf(Bridge, Clue, Cribbage, DiceJiuJitsu, Dominoes, Euchre, Flip7, GinRummy, GoFish, GuessWho, Hearts, IndianPoker, Kings, Whist, LiarsDice, Mastermind, MexicanTrain, OldMaid, PassThePigs, Phase10, Pig, PsychologicalJiuJitsu, Rummy, Shithead, ShutTheBox, Spades, Whosit, Yahtzee), passed)
+        assertEquals(listOf(Bridge, Clue, Cribbage, DiceJiuJitsu, Dominoes, Euchre, Flip7, GinRummy, GoFish, GuessWho, Hangman, Hearts, IndianPoker, Kings, Whist, LiarsDice, Mastermind, MexicanTrain, OldMaid, PassThePigs, Phase10, Pig, PsychologicalJiuJitsu, Rummy, Shithead, ShutTheBox, Spades, Whosit, Yahtzee), passed)
     }
 
     @Test
     fun theGamesPlayedWithoutTurnsSaySo() {
-        assertEquals(listOf(Bs, Coup, RatScrew, Fs, Slapjack, Snap, Speed, Spoons, Uno, OpenPlay), Catalog.filterNot { it.takesTurns })
+        assertEquals(listOf(Bs, Boggle, Coup, RatScrew, Fs, Slapjack, Snap, Speed, Spoons, Uno, OpenPlay), Catalog.filterNot { it.takesTurns })
     }
 
     @Test

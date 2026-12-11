@@ -11,6 +11,7 @@ import com.sqftware.gamenight.table.left
 import com.sqftware.gamenight.table.takes
 import java.util.concurrent.CountDownLatch
 import kotlin.concurrent.thread
+import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
@@ -18,6 +19,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.yield
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class HostedMatchTest {
@@ -113,5 +115,30 @@ class HostedMatchTest {
         first.take(1, seen = 3)
         assertEquals(1, told.size)
         assertEquals(0, due.size)
+    }
+
+    @Test
+    fun timeIsUpForAllWhateverTheyDoMeanwhileUnlessTheyAreDoneFirst() = runBlocking {
+        val timed = object : Game<Countdown.State> by Countdown {
+            override fun timer(state: Countdown.State) = if (state.left > 2) 3.minutes else null
+            override fun timeUp(state: Countdown.State) = state.copy(left = 2)
+        }
+        val due = ArrayDeque<() -> Unit>()
+        fun deal() = Match.start(timed, players = 2, Rules.DEFAULT.with(Countdown.startOption, 5), seed = 0).hosted({ _, next -> due += next })
+
+        val (first, second) = deal()
+        val timer = checkNotNull(second.snapshots.first().timer)
+        first.take(1, seen = 0)
+        assertEquals(timer, second.snapshots.first().timer)
+
+        due.removeFirst()()
+        assertEquals(2, second.snapshots.first().left)
+        assertNull(second.snapshots.first().timer)
+
+        val (early, late) = deal()
+        early.take(2, seen = 0)
+        late.take(1, seen = 1)
+        due.removeFirst()()
+        assertEquals(2, late.snapshots.first().version)
     }
 }

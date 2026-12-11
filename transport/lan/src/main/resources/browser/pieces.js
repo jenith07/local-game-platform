@@ -374,6 +374,8 @@ export const LOOKS = {
     PIG: { called: 'Dice', draw: drawPig, pile: 'dice', isRolled: true },
     // Drawn by its board
     PEG: { called: 'Board', pile: '' },
+    PAPER: { called: 'Words', pile: '' },
+    LETTER_DIE: { called: 'Words', pile: '', isRolled: true },
 };
 
 export const lookOf = ({ kind = 'CARD' }) => LOOKS[kind];

@@ -32,6 +32,9 @@ class TableWireTest {
             Move.Roll(PileId("dice")) to """{"type":"roll","pile":{"name":"dice"}}""",
             Move.Roll(PileId("dice"), listOf(0, 3)) to """{"type":"roll","pile":{"name":"dice"},"kept":[0,3]}""",
             Move.Point(Seat(1)) to """{"type":"point","seat":1}""",
+            Move.Write("Guess", 2, 5) to """{"type":"write","word":"Guess","least":2,"most":5}""",
+            Move.Write("Guess", 2, 5, spaced = true, text = "A B") to """{"type":"write","word":"Guess","least":2,"most":5,"spaced":true,"text":"A B"}""",
+            Move.Write("Guess", 1, 1, blanks = "B_N") to """{"type":"write","word":"Guess","least":1,"most":1,"blanks":"B_N"}""",
             Move.Score("Full house", 25) to """{"type":"score","line":"Full house","points":25}""",
         )
 
@@ -193,6 +196,15 @@ class TableWireTest {
     }
 
     @Test
+    fun whatIsOnPaperIsWrittenLikeThis() = assertEquals(
+        listOf("""{"type":"gallows","strokes":4}""", """{"type":"written","text":"B_N"}""", """{"type":"written","text":"E","isCrossed":true}"""),
+        listOf(Gallows(4), Written("B_N"), Written("E", isCrossed = true)).map(::written),
+    )
+
+    @Test
+    fun aLetterDieIsWrittenLikeThis() = assertEquals("""{"type":"letterDie","letters":"QU","turns":3}""", written(LetterDie("QU", turns = 3)))
+
+    @Test
     fun aPegIsWrittenLikeThis() = assertEquals("""{"type":"peg","track":1,"hole":-1}""", written(Peg(track = 1, hole = -1)))
 
     @Test
@@ -254,7 +266,7 @@ class TableWireTest {
 
     @Test
     fun whatIsHeardWithANoticeIsWrittenLikeThis() {
-        for ((sound, written) in Sound.entries.zip(listOf("KNOCK", "BUST", "CHEER"), ::Pair)) {
+        for ((sound, written) in Sound.entries.zip(listOf("KNOCK", "BUST", "CHEER", "TIME_UP"), ::Pair)) {
             val notice = Notice("knocks", Seat(1), sound)
 
             assertEquals("""{"text":"knocks","seat":1,"sound":"$written"}""", Json.encodeToString(Notice.serializer(), notice))

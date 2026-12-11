@@ -177,7 +177,7 @@ class TablePlanTest {
         val board = PileView(PileId("board"), "Board", PileLayout.ROW, listOf(Peg(track = 0, hole = 0)), kind = PieceKind.PEG)
         val plan = plan(board, stack("deck"))
 
-        assertEquals(board, plan.pegBoard)
+        assertEquals(listOf(board), plan.wholes)
         assertEquals(listOf("deck"), plan.shared.groups.single().names)
     }
 

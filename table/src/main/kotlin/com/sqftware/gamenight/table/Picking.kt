@@ -29,6 +29,7 @@ class Offer(view: TableView, moves: List<Move>, picked: Pick? = null, private va
     private val swaps = mutableListOf<Move.Swap>()
     private val rolls = mutableListOf<Move.Roll>()
     private val scored = mutableListOf<Move.Score>()
+    private val writes = mutableListOf<Move.Write>()
 
     /** The seats that can be pointed at. */
     val points = mutableMapOf<Seat, Move.Point>()
@@ -45,11 +46,22 @@ class Offer(view: TableView, moves: List<Move>, picked: Pick? = null, private va
                 is Move.Roll -> rolls += move
                 is Move.Score -> scored += move
                 is Move.Point -> points[move.seat] = move
+                is Move.Write -> writes += move
             }
         }
     }
 
-    val says: List<Move.Say> = said.filter { it.bid == null }
+    /** What is said by a letter alone, which has a key if there are any. */
+    val keys: Map<Char, Move.Say> = said.filter { view.hasKeyboard && it.word.singleOrNull() in Move.Write.LETTERS }.associateBy { it.word.single() }
+
+    val says: List<Move.Say> = said.filter { it.bid == null && it !in keys.values }
+
+    val write: Move.Write? = writes.firstOrNull()
+
+    /** It with as much as has been typed yet. */
+    val typed: Move.Write? = (chosen as? Move.Write)?.takeIf { it.copy(text = write?.text.orEmpty()) == write } ?: write
+
+    val written: Move.Write? = typed?.run { copy(text = text.trimEnd()) }?.takeIf { write?.covers(it) == true }
 
     /** What is said to make each bid, in the order the game gives them. They are chosen from, and only the one chosen has a button. */
     val bids: Map<Bid, Move.Say> = said.mapNotNull { say -> say.bid?.let { it to say } }.toMap()
@@ -172,6 +184,13 @@ class Offer(view: TableView, moves: List<Move>, picked: Pick? = null, private va
         }
     }
 
+    /** What is typed once [key] has been: a letter, a space, or [BACK] for the last of them to go. */
+    fun type(key: Char): Move.Write? = typed?.run {
+        val fits = text.length < most && (key != ' ' || spaced && text.lastOrNull() in Move.Write.LETTERS)
+
+        copy(text = if (key == BACK) text.dropLast(1) else if (fits) text + key else text)
+    }
+
     /** What is picked once a pile that [lifts] has been touched: all of it, or nothing if it was picked already. */
     fun lift(pile: PileId): Pick? = piles.getValue(pile).let { Pick(pile, it.indices.toSet(), it) }.takeIf { it != pick }
 
@@ -193,6 +212,10 @@ class Offer(view: TableView, moves: List<Move>, picked: Pick? = null, private va
         pick?.takeIf { it.from == pile }?.run { copy(positions = positions + position) }?.takeIf(::isLive)
 
     private fun isLive(pick: Pick) = plays.any { pick in it && isLive(it) } || swaps.any { pick in it && isLive(it) }
+
+    companion object {
+        const val BACK = '\b'
+    }
 }
 
 private operator fun Move.Play.contains(pick: Pick) = from == pick.from && positions.containsAll(pick.positions) && pick.positions.size <= (most ?: positions.size)

@@ -1,4 +1,4 @@
-const SVG = ['svg', 'use', 'circle', 'path'];
+const SVG = ['svg', 'g', 'use', 'circle', 'path'];
 
 /** An element. Its children are elements or text, never markup: much of the text is what another player typed. */
 export function h(tag, { onclick = null, onsubmit = null, ...attributes } = {}, ...children) {

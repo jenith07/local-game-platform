@@ -97,6 +97,12 @@ interface Game<S> {
     /** How long that moment is. */
     fun pause(state: S): Duration = 1.seconds
 
+    /** How long seats have from when this last changed until their [timeUp], or null while nothing is timed. */
+    fun timer(state: S): Duration? = null
+
+    /** [state] once the time of a [timer] is up. */
+    fun timeUp(state: S): S = state
+
     /** Only ever built on the host, so what [seat] may not see never leaves it. */
     fun view(state: S, seat: Seat): TableView
 

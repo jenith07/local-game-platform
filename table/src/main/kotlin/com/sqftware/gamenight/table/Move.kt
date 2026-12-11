@@ -52,7 +52,7 @@ sealed interface Move {
      * Says [word], for what no piece does: a bid, the suit named trump, a pass, the call to deal the next hand. A table
      * offers each as a button that reads [word], in the order the game gives them. A touch on any of the piles [at] says it too.
      * Those that make a [bid] are too many for that: a table offers them as one, by a count and what it is of to choose, from the
-     * first of them. One that names a [color] is a button of that color.
+     * first of them. One that names a [color] is a button of that color, and one whose word is a letter is a key of a keyboard.
      */
     @Serializable
     @SerialName("say")
@@ -78,6 +78,30 @@ sealed interface Move {
     @Serializable
     @SerialName("point")
     data class Point(val seat: Seat) : Move
+
+    /**
+     * Writes [text] that its player thinks up: capital letters, or if [spaced] words of them, [least] to [most] long with the spaces. It is offered
+     * with none, or with some to start from, and made with any such text. Where that only fills in what is there, each `_` of the [blanks] is
+     * for one letter of it. [word] is what a table's button for it reads.
+     */
+    @Serializable
+    @SerialName("write")
+    data class Write(val word: String, val least: Int, val most: Int, val spaced: Boolean = false, val blanks: String = "", val text: String = "") : Move {
+        init {
+            require(least in 1..most && maxOf(most, text.length, blanks.length) <= LONGEST) { "Nobody can write $this" }
+        }
+
+        override fun covers(move: Move): Boolean = move is Write && copy(text = move.text) == move && move.text.length in least..most &&
+            Regex(if (spaced) "[A-Z]+( [A-Z]+)*" else "[A-Z]+").matches(move.text)
+
+        /** How it reads so far, with a `_` wherever there is more to come. */
+        val line: String get() = if (blanks.isEmpty()) "${text}_".take(most) else text.fold(blanks) { line, letter -> line.replaceFirst('_', letter) }
+
+        companion object {
+            val LETTERS = 'A'..'Z'
+            const val LONGEST = 100
+        }
+    }
 }
 
 /** That at least [count] dice show [face], or that so many tricks will be taken with [suit] as trump, or with none. */

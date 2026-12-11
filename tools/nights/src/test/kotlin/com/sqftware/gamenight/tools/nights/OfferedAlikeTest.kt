@@ -38,6 +38,9 @@ private const val STEPS = 60
 private const val TABLES = 5_000L
 private const val TOUCHES = 4
 
+/** By what the page calls them. */
+private val KEYS = mapOf("A" to 'A', " " to ' ', "Backspace" to Offer.BACK)
+
 /** How a question starts that shows a seat the table anew. */
 private const val SHOWN = """{"told":"""
 
@@ -45,7 +48,7 @@ private const val SHOWN = """{"told":"""
 private const val WHOLE = 4_000
 
 /** What an offer tells that follows from the rest of it, or that only makes a touch. */
-private val FOLLOWS = setOf("bids", "bidKinds", "picks", "played", "isEmpty", "isLive", "onlyTurns", "picking", "lifting", "touch", "lift")
+private val FOLLOWS = setOf("bids", "bidKinds", "picks", "played", "isEmpty", "isLive", "onlyTurns", "picking", "lifting", "touch", "lift", "type")
 
 /** What a seat can do is worked out by `Offer` for the app and by `offer.js` for the page, which must come to the same. */
 class OfferedAlikeTest {
@@ -147,7 +150,8 @@ class OfferedAlikeTest {
             val playable = now.picking.flatMap { pile -> pieces.getValue(pile).filter { now.canTouch(pile, it) && now.swap(pile, it) == null }.map { pile to it } }
             val touches = playable.map { (pile, at) -> mapOf("touch" to listOf(pile, at)) to { picked = now.touch(pile, at) } } +
                 now.lifting.map { pile -> mapOf("lift" to pile) to { picked = now.lift(pile) } } +
-                (now.bids.values + now.scores.values).map { move -> mapOf("choose" to move) to { chosen = move } }
+                (now.bids.values + now.scores.values).map { move -> mapOf("choose" to move) to { chosen = move } } +
+                (if (now.typed == null) emptyMap() else KEYS).map { (named, key) -> mapOf("type" to named) to { chosen = now.type(key) } }
             val (question, touch) = touches.randomOrNull(random) ?: return
 
             touch()
@@ -162,6 +166,10 @@ class OfferedAlikeTest {
             "sources" to sources.map { it.key }.sorted(),
             "lifts" to lifts.map { it.key }.sorted(),
             "says" to says,
+            "keys" to keys.values,
+            "write" to write,
+            "typed" to typed,
+            "written" to written,
             "pressed" to pressed,
             "bid" to bids[bid],
             "nearest" to bid?.let { (count) -> bidKinds.flatMap { kind -> (-1..1).map { bids[nearest(count + it, kind)] } } },

@@ -1,5 +1,6 @@
 package com.sqftware.gamenight.table
 
+import kotlin.time.ComparableTimeMark
 import kotlin.time.Duration
 
 /** What one seat is told after every move. */
@@ -14,12 +15,16 @@ data class Snapshot(
     val outcome: Outcome?,
     /** The version that prompted each of [moves], which is null for one that nobody races to make. Empty when no seat has one to race for. */
     val promptedSince: List<Int?> = emptyList(),
+    val timer: Timer? = null,
 ) {
     val raced: Set<Move> get() = moves.filterIndexedTo(mutableSetOf()) { index, _ -> promptedSince.getOrNull(index) != null }
 
     /** The version from which the time taken over [move] is counted, or null when no seat has a move to race for. */
     fun timedFrom(move: Move): Int? = if (promptedSince.isEmpty()) null else promptedSince.getOrNull(moves.indexOf(move)) ?: offeredSince
 }
+
+/** Time that seats have, which is so much in all, and up at [end]. */
+data class Timer(val lasts: Duration, val end: ComparableTimeMark)
 
 /** One game being played, as a value. This is the only place a move is checked and applied, whoever sends it. */
 class Match<S> private constructor(
@@ -66,6 +71,15 @@ class Match<S> private constructor(
     /** How long everyone has to see this before that happens. */
     val pause: Duration get() = game.pause(state)
 
+    /** As [Game.timer]. */
+    val timer: Duration? = if (outcome == null) game.timer(state) else null
+
+    /** The version it runs from. */
+    val timerSince: Int = if (previous != null && previous.timer == timer) previous.timerSince else version
+
+    /** The match once that time is up. */
+    fun timeUp(): Match<S> = Match(game, seats, game.timeUp(state), version + 1, previous = this, mover = null)
+
     /** Every seat with a legal move. */
     val able: Set<Seat> get() = moves.filterValues { it.isNotEmpty() }.keys
 
@@ -93,7 +107,8 @@ class Match<S> private constructor(
         val played = choices.getValue(seat).first { it.move.covers(move) }.effect(move)
         val clocked = if (took == null || prompts.getValue(seat)[move] == null) played else game.clocked(played, seat, took)
 
-        return Match(game, seats, clocked, version + 1, previous = this, mover = seat)
+        // What it writes is no slip of its finger, so more of it may be on its way
+        return Match(game, seats, clocked, version + 1, previous = this, mover = seat.takeUnless { move is Move.Write })
     }
 
     /** Whether [play] would. A move it would not accept now, it will never accept. */

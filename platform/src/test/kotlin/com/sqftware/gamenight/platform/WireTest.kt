@@ -72,13 +72,13 @@ class WireTest {
             playing.showing(match = 2).written(),
         )
         for (snapshot in listOf(playing, over)) {
-            assertEquals(snapshot, (readFromHost(snapshot.showing(match = 2).written()) as FromHost.Showing).snapshot)
+            assertEquals(snapshot, (readFromHost(snapshot.showing(match = 2).written()) as FromHost.Showing).snapshot())
         }
     }
 
     @Test
     fun aGuestAsksAndPlaysLikeThis() {
-        assertEquals("""{"type":"join","protocol":2,"wire":37,"name":"Bea"}""", FromGuest.Join(PROTOCOL, TABLE_WIRE, "Bea").written())
+        assertEquals("""{"type":"join","protocol":2,"wire":39,"name":"Bea"}""", FromGuest.Join(PROTOCOL, TABLE_WIRE, "Bea").written())
         assertEquals("""{"type":"play","match":2,"seen":4,"move":{"type":"say","word":"1"}}""", FromGuest.Play(match = 2, seen = 4, Move.Say("1")).written())
     }
 

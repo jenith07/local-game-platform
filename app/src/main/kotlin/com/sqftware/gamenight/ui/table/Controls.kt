@@ -61,6 +61,7 @@ import com.sqftware.gamenight.R
 import com.sqftware.gamenight.table.CardColor
 import com.sqftware.gamenight.table.Move
 import com.sqftware.gamenight.table.Offer
+import com.sqftware.gamenight.table.PieceKind
 import com.sqftware.gamenight.table.PileId
 import com.sqftware.gamenight.table.PileLayout
 import com.sqftware.gamenight.table.PilePlace
@@ -154,9 +155,9 @@ private val ButtonMargin = 4.dp..14.dp
 private const val SMALLER = 0.75f
 private val ButtonWidth = 56.dp
 
-/** A seat played here, by name after its [mark], with what it is told and what it can do through [onMove], once it has chosen any bid through [onChoose]. Its facts are left out where its lane has them. */
+/** A seat played here, by name after its [mark], with what it is told and what it can do through [onMove], once it has chosen any bid through [onChoose] or typed through [onKey]. Its facts are left out where its lane has them. */
 @Composable
-fun ControlRow(seat: SeatUi, ui: TableUi, offer: Offer, onMove: (Move) -> Unit, onChoose: (Move) -> Unit, hasFacts: Boolean, modifier: Modifier = Modifier, mark: @Composable () -> Unit = {}) = AmongTheCards {
+fun ControlRow(seat: SeatUi, ui: TableUi, offer: Offer, onMove: (Move) -> Unit, onChoose: (Move) -> Unit, onKey: (Char) -> Unit, hasFacts: Boolean, modifier: Modifier = Modifier, mark: @Composable () -> Unit = {}) = AmongTheCards {
     val shared = ui.seats.count { it.here } > 1
     // On a phone everyone plays around, a seat that only turns cards has its deck as near as any button, but one that has come to turn a piece on a board may not know to
     val controlled = !shared || !offer.onlyTurns || ui.view.hasBoard && !offer.isEmpty
@@ -167,7 +168,7 @@ fun ControlRow(seat: SeatUi, ui: TableUi, offer: Offer, onMove: (Move) -> Unit, 
         val line = (width - if (ui.peek == null) 0.dp else PeekSize) * 4 / 5
         val wording = LocalWording.current
         val bidding = offer.bids[offer.bid]
-        val says = offer.says.map { Press(wording.of(it.word), offer, it, onMove, lesser = offer.picks || bidding != null) }
+        val says = offer.says.map { Press(wording.of(it.word), offer, it, onMove, lesser = offer.picks || bidding != null || ui.view.hasKeyboard || offer.write != null) }
         val others = presses(seat, ui, offer, onMove) + listOfNotNull(bidding?.let { Press(wording.of(it.word), offer, it, onMove) })
         val inline = !narrow && fits(says + others, line)
 
@@ -184,6 +185,7 @@ fun ControlRow(seat: SeatUi, ui: TableUi, offer: Offer, onMove: (Move) -> Unit, 
                     !inline -> Words(offer, onMove)
                 }
                 BidPicker(offer, width, onChoose)
+                if (ui.view.hasKeyboard) Keyboard(offer, onKey) else if (ui.view.piles.any { it.kind == PieceKind.LETTER_DIE }) TypedLine(offer.typed)
 
                 Row(Modifier.height(56.dp), Arrangement.spacedBy(Gap), Alignment.CenterVertically) {
                     ui.peek?.let { PeekButton(it, Modifier.align(Alignment.Bottom)) }
@@ -294,6 +296,11 @@ private fun ButtonColors.of(color: CardColor?): ButtonColors =
 /** What a seat can do besides saying a word. Beside cards to pick, taking a pile is the lesser choice. With none, it is all there is to do, and says so. */
 @Composable
 private fun presses(seat: SeatUi, ui: TableUi, offer: Offer, onMove: (Move) -> Unit): List<Press> = buildList {
+    offer.write?.let { write ->
+        val written = offer.written?.takeIf(offer::isLive)
+
+        add(Press(LocalWording.current.of(write.word), lesser = false, buttonTag(write.copy(text = "")), live = written != null) { written?.let(onMove) })
+    }
     offer.pressed.forEach { add(Press(ui.view.taking(it), offer, it, onMove, lesser = offer.picks)) }
     offer.played?.let { add(Press(ui.playing(it, seat.seat), offer, it, onMove)) }
     offer.rolling?.let { add(Press(stringResource(R.string.table_roll), offer, it, onMove, lesser = offer.score != null)) }

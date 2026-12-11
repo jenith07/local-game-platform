@@ -1,0 +1,46 @@
+<!--
+What is drawn with a pen: hand-printed capitals, each in a box 10 wide and 14 tall, what is put under one or through it, and the strokes of a gallows and a man, in the order they are drawn in.
+The app reads this file itself, so each symbol is one path, all of it a line.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+    <symbol id="PEN_BLANK" viewBox="0 0 10 14" overflow="visible"><path pathLength="1" d="M0.5 16.9L9.5 16.4"/></symbol>
+    <symbol id="PEN_CROSSED" viewBox="0 0 10 14" overflow="visible"><path pathLength="1" d="M-2 11.9L12 2.1"/></symbol>
+    <symbol id="PEN_STRUCK" viewBox="0 0 10 14" overflow="visible"><path pathLength="1" d="M-1.7 7L13.3 7"/></symbol>
+    <symbol id="PEN_A" viewBox="0 0 10 14" overflow="visible"><path pathLength="1" d="M1 14L5 0L9 14M2.6 9L7.6 8.6"/></symbol>
+    <symbol id="PEN_B" viewBox="0 0 10 14" overflow="visible"><path pathLength="1" d="M1.5 0L1.2 14M1.5 .4C8 -.8 9 6 1.6 6.6C10 6 10 13.6 1.2 13.8"/></symbol>
+    <symbol id="PEN_C" viewBox="0 0 10 14" overflow="visible"><path pathLength="1" d="M8.8 2.4C6 -1.6 1 1.6 1 7.4C1 13.6 6 15.4 9 11.8"/></symbol>
+    <symbol id="PEN_D" viewBox="0 0 10 14" overflow="visible"><path pathLength="1" d="M1.6 .2L1.4 13.8M.6 .4C11 -.6 11.4 13.6 .8 13.8"/></symbol>
+    <symbol id="PEN_E" viewBox="0 0 10 14" overflow="visible"><path pathLength="1" d="M8.4 .4L1.6 .8L1.4 13.6L8.8 13.2M1.6 6.8L7.2 6.4"/></symbol>
+    <symbol id="PEN_F" viewBox="0 0 10 14" overflow="visible"><path pathLength="1" d="M8.6 .4L1.8 .8L1.4 14M1.6 7L7 6.6"/></symbol>
+    <symbol id="PEN_G" viewBox="0 0 10 14" overflow="visible"><path pathLength="1" d="M8.6 2.6C6 -1.4 1 1.4 1 7.4C1 14 7.6 15 8.8 10.6L8.9 8L5.4 8.2"/></symbol>
+    <symbol id="PEN_H" viewBox="0 0 10 14" overflow="visible"><path pathLength="1" d="M1.4 .2L1.2 14M8.6 0L8.8 13.8M1.4 7.2L8.6 6.8"/></symbol>
+    <symbol id="PEN_I" viewBox="0 0 10 14" overflow="visible"><path pathLength="1" d="M5 .4L5 13.6M2 .5L8 .3M2 13.8L8 13.5"/></symbol>
+    <symbol id="PEN_J" viewBox="0 0 10 14" overflow="visible"><path pathLength="1" d="M3.6 .4L9.2 .1M7 .2L7.1 10C7.2 15 1.6 15 1.2 10.8"/></symbol>
+    <symbol id="PEN_K" viewBox="0 0 10 14" overflow="visible"><path pathLength="1" d="M1.5 .2L1.3 14M8.6 .2L1.6 7.6L9 13.8"/></symbol>
+    <symbol id="PEN_L" viewBox="0 0 10 14" overflow="visible"><path pathLength="1" d="M1.8 .2L1.5 13.7L8.6 13.4"/></symbol>
+    <symbol id="PEN_M" viewBox="0 0 10 14" overflow="visible"><path pathLength="1" d="M.8 14L1.8 .4L5 9L8.2 .2L9.4 13.9"/></symbol>
+    <symbol id="PEN_N" viewBox="0 0 10 14" overflow="visible"><path pathLength="1" d="M1.2 14L1.5 .6L8.4 13.6L8.8 0"/></symbol>
+    <symbol id="PEN_O" viewBox="0 0 10 14" overflow="visible"><path pathLength="1" d="M5 .2C-.6 .6 -.4 13.8 5 13.9C10.6 13.8 10.4 .4 4.6 .3"/></symbol>
+    <symbol id="PEN_P" viewBox="0 0 10 14" overflow="visible"><path pathLength="1" d="M1.6 14L1.7 .4C10 -1 10.2 7.4 1.7 7.6"/></symbol>
+    <symbol id="PEN_Q" viewBox="0 0 10 14" overflow="visible"><path pathLength="1" d="M5 .2C-.6 .6 -.4 13.8 5 13.9C10.6 13.8 10.4 .4 4.6 .3M5.8 10.4L9.6 14.8"/></symbol>
+    <symbol id="PEN_R" viewBox="0 0 10 14" overflow="visible"><path pathLength="1" d="M1.6 14L1.7 .4C10 -1 10.2 7.4 1.7 7.6M3.6 7.5L9 14"/></symbol>
+    <symbol id="PEN_S" viewBox="0 0 10 14" overflow="visible"><path pathLength="1" d="M8.4 2C6 -1.4 1.4 .4 1.8 3.8C2.2 7 8.6 6.6 8.7 10.2C8.8 14.6 3 15 1 11.6"/></symbol>
+    <symbol id="PEN_T" viewBox="0 0 10 14" overflow="visible"><path pathLength="1" d="M5 .6L5.1 14M.6 .7L9.4 .3"/></symbol>
+    <symbol id="PEN_U" viewBox="0 0 10 14" overflow="visible"><path pathLength="1" d="M1.3 .2L1.2 9C1.2 15.4 8.8 15.4 8.8 9L8.7 0"/></symbol>
+    <symbol id="PEN_V" viewBox="0 0 10 14" overflow="visible"><path pathLength="1" d="M.8 .2L5 14L9.2 0"/></symbol>
+    <symbol id="PEN_W" viewBox="0 0 10 14" overflow="visible"><path pathLength="1" d="M.4 .2L2.6 13.8L5 4.6L7.4 13.9L9.7 0"/></symbol>
+    <symbol id="PEN_X" viewBox="0 0 10 14" overflow="visible"><path pathLength="1" d="M1 .2L9 14M9 0L1 13.8"/></symbol>
+    <symbol id="PEN_Y" viewBox="0 0 10 14" overflow="visible"><path pathLength="1" d="M1 .2L5 6.8M9 0L4.4 14"/></symbol>
+    <symbol id="PEN_Z" viewBox="0 0 10 14" overflow="visible"><path pathLength="1" d="M1 .6L8.8 .3L1.1 13.7L9 13.4"/></symbol>
+
+    <symbol id="GALLOWS_1" viewBox="0 0 100 100" overflow="visible"><path pathLength="1" d="M8 95C30 93 60 96 92 92"/></symbol>
+    <symbol id="GALLOWS_2" viewBox="0 0 100 100" overflow="visible"><path pathLength="1" d="M74 94C73 60 75 30 73 5M73.5 78L60 94"/></symbol>
+    <symbol id="GALLOWS_3" viewBox="0 0 100 100" overflow="visible"><path pathLength="1" d="M74 6C60 5 45 8 30 7M73.500 20L60 6.500"/></symbol>
+    <symbol id="GALLOWS_4" viewBox="0 0 100 100" overflow="visible"><path pathLength="1" d="M30 7C31 11 29.500 14 30 18"/></symbol>
+    <symbol id="GALLOWS_5" viewBox="0 0 100 100" overflow="visible"><path pathLength="1" d="M30 18C21 18 20 33 30 33.500C40 33 40 18 29.500 18.200"/></symbol>
+    <symbol id="GALLOWS_6" viewBox="0 0 100 100" overflow="visible"><path pathLength="1" d="M30 33.500C29 42 31 51 30 60"/></symbol>
+    <symbol id="GALLOWS_7" viewBox="0 0 100 100" overflow="visible"><path pathLength="1" d="M30 40C25 43 21 47 17 51"/></symbol>
+    <symbol id="GALLOWS_8" viewBox="0 0 100 100" overflow="visible"><path pathLength="1" d="M30 40C35 42 40 47 43 50"/></symbol>
+    <symbol id="GALLOWS_9" viewBox="0 0 100 100" overflow="visible"><path pathLength="1" d="M30 60C27 67 23 74 19 80"/></symbol>
+    <symbol id="GALLOWS_10" viewBox="0 0 100 100" overflow="visible"><path pathLength="1" d="M30 60C33 67 38 74 41 79"/></symbol>
+</svg>

@@ -58,7 +58,7 @@ internal class Deal<S>(private val game: Game<S>, players: Int) {
     private fun offeredSince(version: Int, seat: Seat): Int {
         val now = offered(version, seat)
         var since = version
-        while (since > 0 && steps.getValue(since).seat != seat && offered(since - 1, seat) == now) since--
+        while (since > 0 && steps.getValue(since).run { this.seat != seat || move is Move.Write } && offered(since - 1, seat) == now) since--
 
         return since
     }

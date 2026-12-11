@@ -189,6 +189,9 @@ enum class Sound {
 
     /** Of one that came off. What is said with it is said large. */
     CHEER,
+
+    /** Of time running out. */
+    TIME_UP,
 }
 
 /**
@@ -211,7 +214,7 @@ data class SheetLine(val label: String, val marks: List<String>, val sum: Boolea
 @Serializable
 data class Sheet(val lines: List<SheetLine>)
 
-/** [partners] are the other seats on the side of the one whose view it is. [hasChoices] is as for [Game]. [ask] is what that seat is to decide, where more needs saying than that it is its turn. The [notebook] is its seat's own, with what it has seen for itself of each other, beside which its player makes marks that no other device is told of. A hand is sorted with its [acesLow], and [bySuit] until its player would rather it were not. */
+/** [partners] are the other seats on the side of the one whose view it is. [hasChoices] is as for [Game]. [ask] is what that seat is to decide, where more needs saying than that it is its turn. The [notebook] is its seat's own, with what it has seen for itself of each other, beside which its player makes marks that no other device is told of. A hand is sorted with its [acesLow], and [bySuit] until its player would rather it were not. A table that [hasKeyboard] has it even while there is nothing to type. */
 @Serializable
 data class TableView(
     val piles: List<PileView>,
@@ -227,6 +230,7 @@ data class TableView(
     val board: PrintedBoard? = null,
     val notebook: Sheet? = null,
     val ask: String = "",
+    val hasKeyboard: Boolean = false,
 ) {
     /** As its seat sees it while it peeks. */
     val peeked: TableView get() = copy(piles = piles.map { if (it.secret.isEmpty()) it else it.copy(pieces = it.secret) })

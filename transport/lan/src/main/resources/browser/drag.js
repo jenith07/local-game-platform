@@ -39,6 +39,20 @@ function cellAt(x, y) {
     return cells.find((cell) => cell.matches('button.whole')) ?? nearTo(document.querySelector('.board.printed'), x, y) ?? cells[0];
 }
 
+/** Tells `drag` of each move of the pointer that went `down`, and `drop` of its end. */
+export function follow(down, drag, drop) {
+    const over = new AbortController();
+    const hear = (type, heard) => addEventListener(type, (event) => event.pointerId === down.pointerId && heard(event), { signal: over.signal });
+
+    hear('pointermove', drag);
+    for (const type of ['pointerup', 'pointercancel']) {
+        hear(type, (event) => {
+            over.abort();
+            drop(event);
+        });
+    }
+}
+
 /**
  * Lets a piece on a board be dragged as well as clicked. It is the same two clicks: one on its cell as it is dragged off, if it is not
  * picked yet, and one on the cell it is dropped on.
@@ -51,8 +65,6 @@ addEventListener('pointerdown', (down) => {
     let hasPicked = false;
 
     function drag(move) {
-        if (move.pointerId !== down.pointerId) return;
-
         const [x, y] = [move.clientX - down.clientX, move.clientY - down.clientY];
         if (!isDragged && Math.hypot(x, y) < SLOP) return;
 
@@ -67,9 +79,6 @@ addEventListener('pointerdown', (down) => {
     }
 
     function drop(up) {
-        if (up.pointerId !== down.pointerId) return;
-
-        for (const [type, heard] of [['pointermove', drag], ['pointerup', drop], ['pointercancel', drop]]) removeEventListener(type, heard);
         if (!isDragged) return;
 
         // The browser's own click, where it is dropped, is not one of the two
@@ -90,5 +99,5 @@ addEventListener('pointerdown', (down) => {
         else if (hasPicked && to !== cell) cell.click();
     }
 
-    for (const [type, heard] of [['pointermove', drag], ['pointerup', drop], ['pointercancel', drop]]) addEventListener(type, heard);
+    follow(down, drag, drop);
 });

@@ -3,6 +3,7 @@ package com.sqftware.gamenight.games.catalog
 import com.sqftware.gamenight.games.backgammon.Backgammon
 import com.sqftware.gamenight.games.blackjack.Blackjack
 import com.sqftware.gamenight.games.bs.Bs
+import com.sqftware.gamenight.games.boggle.Boggle
 import com.sqftware.gamenight.games.bridge.Bridge
 import com.sqftware.gamenight.games.checkers.Checkers
 import com.sqftware.gamenight.games.chess.Chess
@@ -19,6 +20,7 @@ import com.sqftware.gamenight.games.ginrummy.GinRummy
 import com.sqftware.gamenight.games.gofish.GoFish
 import com.sqftware.gamenight.games.golf.Golf
 import com.sqftware.gamenight.games.guesswho.GuessWho
+import com.sqftware.gamenight.games.hangman.Hangman
 import com.sqftware.gamenight.games.hearts.Hearts
 import com.sqftware.gamenight.games.indianpoker.IndianPoker
 import com.sqftware.gamenight.games.jiujitsu.PsychologicalJiuJitsu
@@ -58,6 +60,7 @@ import com.sqftware.gamenight.table.Game
 val Catalog: List<Game<*>> = listOf(
     Backgammon,
     Blackjack,
+    Boggle,
     Bs,
     Bridge,
     Checkers,
@@ -75,6 +78,7 @@ val Catalog: List<Game<*>> = listOf(
     GoFish,
     Golf,
     GuessWho,
+    Hangman,
     Hearts,
     IndianPoker,
     Kings,

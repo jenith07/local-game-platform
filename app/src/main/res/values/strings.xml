@@ -11,6 +11,10 @@
     <string name="dice">Dice</string>
     <string name="tiles">Tiles</string>
     <string name="dominoes">Dominoes</string>
+    <string name="words">Words</string>
+    <string name="key_space">Space</string>
+    <string name="key_back">Delete</string>
+    <string name="time_left">%1$d:%2$02d left</string>
     <string name="not_now">Not now</string>
 
     <string name="home_playing_as">Playing as %1$s</string>

@@ -39,6 +39,50 @@ class PickingTest {
     private fun touching(moves: List<Move>, vararg positions: Int, pile: PileId = hand, view: TableView = view()): Offer =
         positions.fold(Offer(view, moves)) { offer, position -> Offer(view, moves, offer.touch(pile, position)) }
 
+    private val write = Move.Write("Guess", least = 2, most = 4, spaced = true)
+
+    /** Types keys one after another, each after what the last one left typed. */
+    private fun typing(keys: String, vararg moves: Move): Offer = keys.fold(Offer(view(), moves.toList(), chosen = write)) { offer, key -> Offer(view(), moves.toList(), chosen = offer.type(key)) }
+
+    @Test
+    fun wordsAreTypedALetterAtATimeWithASpaceBetweenThem() {
+        assertEquals(listOf("", "A", "A B", "AB", "ABCD"), listOf(" ", " A", "A  B", "ABC${Offer.BACK}", "ABCDE").map { typing(it, write).typed?.text })
+        assertNull(typing("A", write).written)
+        assertEquals("typed with a space after it", write.copy(text = "AB"), typing("AB ", write).written)
+    }
+
+    @Test
+    fun onlyWhatWasAskedForCanBeWritten() {
+        assertEquals(listOf(true, true), listOf("AB", "A B").map { write.covers(write.copy(text = it)) })
+        assertEquals(emptyList<String>(), listOf("", "A", "ABCDE", "  ", " AB", "ab", "A1", "A  B").filter { write.covers(write.copy(text = it)) })
+        assertFalse(write.copy(spaced = false).covers(write.copy(spaced = false, text = "A B")))
+        assertFalse(write.covers(write.copy(most = 9, text = "ABCDE")))
+    }
+
+    @Test
+    fun aLetterIsSaidByItsKeyIfThereAreAny() {
+        val call = Move.Say("E")
+        val keyed = Offer(view().copy(hasKeyboard = true), listOf(call))
+
+        assertEquals(mapOf('E' to call), keyed.keys)
+        assertEquals(emptyList<Move>(), keyed.says)
+        assertEquals(listOf(call), Offer(view(), listOf(call)).says)
+    }
+
+    @Test
+    fun whatIsThereToStartFromIsTypedOver() {
+        val begun = write.copy(text = "ABC")
+
+        assertEquals("AB", Offer(view(), listOf(begun)).type(Offer.BACK)?.text)
+        assertEquals("AB", Offer(view(), listOf(begun), chosen = begun.copy(text = "AB")).typed?.text)
+    }
+
+    @Test
+    fun whatIsTypedIsReadWithWhatIsStillToCome() {
+        assertEquals(listOf("_", "AB_", "ABCD"), listOf("", "AB", "ABCD").map { write.copy(text = it).line })
+        assertEquals(listOf("_E _T", "HE _T", "HE IT"), listOf("", "H", "HI").map { Move.Write("Guess", 2, 2, text = it, blanks = "_E _T").line })
+    }
+
     @Test
     fun onlyACardSomePlayHoldsCanBePicked() {
         val offer = Offer(view(), aboveTheSix)

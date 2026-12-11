@@ -1,9 +1,12 @@
 import { REACH, chained } from './chain.js';
 import { h } from './dom.js';
+import { keyboard, typedLine } from './keyboard.js';
 import { bidOn, isNamed, keyOf } from './offer.js';
+import { paper } from './paper.js';
 import { pegBoard } from './pegs.js';
 import { LOOKS, ORDERS, PRINTS, SUITS, drawCard, drawChips, drawDie, drawPiece, drawStacks, lookOf, orderWords } from './pieces.js';
 import { slanted } from './slant.js';
+import { letterTray } from './tray.js';
 
 const PLACES = ['1st', '2nd', '3rd'];
 
@@ -404,7 +407,7 @@ export function table({ place, showing, returning }, offer, { order, notes }, ac
     }
 
     function buttons() {
-        const lesser = offer.sources.size || offer.bid ? '' : 'main';
+        const lesser = offer.sources.size || offer.bid || offer.write || view.hasKeyboard ? '' : 'main';
         const button = (words, move, looks = 'main') => h('button', { class: looks, onclick: () => act.play(move) }, words);
         const called = (id) => pileAt(id)?.label.toLowerCase() ?? '';
 
@@ -424,6 +427,7 @@ export function table({ place, showing, returning }, offer, { order, notes }, ac
             offer.pressed.map((take) => button(named(take.word) ?? `${take.to.seat === undefined ? 'Move' : 'Take'} ${called(take.from)}`, take, lesser)),
             offer.says.map((say) => button(named(say.word), say, say.color ? `dyed ${say.color}` : lesser)),
             offer.bid && button(named(offer.bid.word), offer.bid),
+            offer.write && h('button', { class: 'main', disabled: !offer.written, onclick: () => act.play(offer.written) }, named(offer.write.word)),
             play?.type === 'play' && !others.length && !isCell(keyOf(play.to)) && button(playing(play), play),
             offer.rolling && button('Roll', offer.rolling, offer.score ? '' : 'main'),
             offer.score && button(`Score ${offer.score.points}`, offer.score),
@@ -444,8 +448,9 @@ export function table({ place, showing, returning }, offer, { order, notes }, ac
         ));
     }
 
-    const pegs = view.piles.find(({ kind }) => kind === 'PEG');
-    const shared = pilesOf(undefined, ['seat', 'middle', 'owned']).filter((pile) => pile !== pegs);
+    // How a pile that is drawn as one thing is
+    const whole = { PEG: (pile) => pegBoard(pile, touch(pile)[1]), PAPER: paper, LETTER_DIE: (pile) => letterTray(pile, offer.typed, showing.timer, act) };
+    const [wholes, shared] = [true, false].map((isWhole) => pilesOf(undefined, ['seat', 'middle', 'owned']).filter(({ kind }) => kind in whole === isWhole));
     const across = ({ layout, pieces }) => (layout === 'STACK' ? 1 : layout === 'HEAP' ? HEAP : 1 + CLOSE * Math.max(pieces.length - 1, 0));
     // What everyone plays to has a line of its own, under what only lies there
     const [amid, beside] = [true, false].map((isMiddle) => shared.filter((pile) => (placeOf(pile) === 'middle') === isMiddle));
@@ -454,14 +459,14 @@ export function table({ place, showing, returning }, offer, { order, notes }, ac
     const scores = (ours) => (view.scores ?? []).filter(({ side }) => side.includes(near.seat) === ours).map((score) => scoreCards(score, ours ? 'Us' : 'Them'));
     const aside = view.piles.filter((pile) => pile.layout === 'ASIDE' && pile.pieces.length).map((pile) => `${pile.label}: ${pile.pieces.length}`);
 
-    // A board of pegs, or a hand laid down in the middle, takes the height of another row
-    const isCrowded = pegs || (shared.length === 1 && placeOf(shared[0]) === 'owned');
+    // What is drawn whole, or a hand laid down in the middle, takes the height of another row
+    const isCrowded = wholes.length || (shared.length === 1 && placeOf(shared[0]) === 'owned');
 
     return h('div', { class: `table ${isCrowded ? 'crowded' : ''} ${view.board ? 'pictured' : ''}` },
         h('header', {}, h('strong', {}, place.game), h('span', {}, factsOf()), view.notebook && h('button', { onclick: act.note }, 'Notebook'), place.guide && h('button', { onclick: act.read }, 'How to play'), h('button', { onclick: act.leave }, 'Leave')),
         view.sheet ? scoreSheet(view.sheet) : lanes.length ? h('section', { class: 'lanes', style: `--lanes: ${lanes.length}` }, inLanes()) : h('section', { class: 'far', style: `--seats: ${far.length}` }, far.map((seat) =>
             h('div', { class: 'seat' }, seatName(seat), group(pilesOf(seat.seat, ['seat'])), group(pilesOf(seat.seat, ['middle']), 'middle')))),
-        h('section', { class: 'shared', style: `--length: ${Math.max(length, 1)}` }, board(), pegs && pegBoard(pegs, touch(pegs)[1]), inMiddle(beside), group(amid, 'middle'), h('p', { class: `notice ${view.notice?.sound === 'CHEER' ? 'cheered' : ''}`, style: `--letters: ${said?.length}`, 'aria-live': 'polite' }, said), h('small', {}, aside.join(' · '))),
+        h('section', { class: 'shared', style: `--length: ${Math.max(length, 1)}` }, board(), wholes.map((pile) => whole[pile.kind](pile)), inMiddle(beside), group(amid, 'middle'), h('p', { class: `notice ${view.notice?.sound === 'CHEER' ? 'cheered' : ''}`, style: `--letters: ${said?.length}`, 'aria-live': 'polite' }, said), h('small', {}, aside.join(' · '))),
         h('section', { class: 'near' },
             view.scores?.length ? h('div', { class: 'scored' }, scores(true), played, scores(false)) : played,
             group(pilesOf(near.seat, ['seat'])),
@@ -471,6 +476,7 @@ export function table({ place, showing, returning }, offer, { order, notes }, ac
                 hand?.pieces.length > 1 && lookOf(hand).isSorted && !PRINTS[view.deck] && h('button', { class: 'sort', onclick: act.sort }, `Sort by ${orderWords(hand)[order === 'suit' ? 'rank' : 'suit']}`),
                 h('span', { class: 'hint', 'aria-live': 'polite' }, hint()),
                 offer.bid && bidder(),
+                view.hasKeyboard ? keyboard(offer, act) : wholes.some(({ kind }) => kind === 'LETTER_DIE') && typedLine(offer.typed),
                 h('div', { class: 'buttons' }, buttons()),
             ),
             hand && h('div', { class: 'hand' }, spot(hand)),

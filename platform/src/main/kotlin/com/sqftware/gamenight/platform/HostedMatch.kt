@@ -4,6 +4,7 @@ import com.sqftware.gamenight.table.Match
 import com.sqftware.gamenight.table.Move
 import com.sqftware.gamenight.table.Outcome
 import com.sqftware.gamenight.table.Seat
+import com.sqftware.gamenight.table.Timer
 import kotlin.time.ComparableTimeMark
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -53,14 +54,17 @@ internal class HostedMatch(
     val links: List<SeatLink> = match.seats.map { seat ->
         object : SeatLink {
             override val seat = seat
-            override val snapshots = current.map { it.snapshot(seat) }
+            override val snapshots = current.map { match -> match.snapshot(seat).copy(timer = match.timer?.let { Timer(it, synchronized(lock) { shown[match.timerSince] } + it) }) }
 
             override fun play(move: Move, seen: Int) = play(seat, move, seen, after = null)
         }
     }
 
     init {
-        goOnward()
+        synchronized(lock) {
+            runTimer()
+            goOnward()
+        }
     }
 
     /** As [SeatLink.play], for a move that another device says took [after] milliseconds. One it says nothing of is made as it gets here. */
@@ -110,13 +114,22 @@ internal class HostedMatch(
         held.removeAll { !next.accepts(it.seat, it.move, it.seen) }
         // Only the last move of all leads to an outcome, since nothing is legal after it
         next.outcome?.let(onOver)
+        runTimer()
         goOnward()
     }
 
-    /** Nobody can move until what happens by itself has, so nothing else can come first. */
+    /** The one that has just begun, if one has. */
+    private fun runTimer() {
+        val match = current.value
+        val lasts = match.timer.takeIf { match.timerSince == match.version } ?: return
+
+        pace.after(lasts) { synchronized(lock) { if (current.value.timerSince == match.version) reach(current.value.timeUp()) } }
+    }
+
+    /** Nobody can move until what happens by itself has, so only the end of their time can come first. */
     private fun goOnward() {
         val match = current.value
 
-        match.onward?.let { next -> pace.after(match.pause) { synchronized(lock) { reach(next) } } }
+        match.onward?.let { next -> pace.after(match.pause) { synchronized(lock) { if (current.value === match) reach(next) } } }
     }
 }

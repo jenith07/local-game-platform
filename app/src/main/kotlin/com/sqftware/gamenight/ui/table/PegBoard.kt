@@ -2,7 +2,6 @@ package com.sqftware.gamenight.ui.table
 
 import androidx.compose.animation.core.animateOffsetAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -30,7 +29,6 @@ import kotlin.math.sin
 /** The size of a board that is pegged on, and of all that is on it, for how far apart its tracks are. The page's pegs.js has the same. */
 private const val LONG = 36f
 private const val HIGH = 11f
-internal const val PEG_BOARD_ASPECT = LONG / HIGH
 
 private const val FIRST = 4.4f
 private const val STEP = 0.7f
@@ -95,16 +93,17 @@ private val grooves = Tracks.indices.map(::trackPath)
 
 private val holes = Tracks.indices.flatMap { track -> (-1..HOLES).map { holeAt(track, it) } } + holeAt(0, HOLES + 1)
 
+internal val PegBoard = Whole(HIGH / LONG, share = 1 / 3f) { pile, _, touches, modifier -> Pegged(pile, touches.piles[pile.id], modifier) }
+
 /** A wooden board with the pegs of [pile] in its holes. */
 @Composable
-fun PegBoard(pile: PileView, touch: Touch?, modifier: Modifier = Modifier) {
+private fun Pegged(pile: PileView, touch: Touch?, modifier: Modifier) {
     val pegs = pile.pieces.filterIsInstance<Peg>().mapIndexed { index, peg ->
         peg.track to animateOffsetAsState(holeAt(peg.track, peg.hole), tween(PEG_MILLIS), label = "peg $index")
     }
 
     Box(
         modifier
-            .aspectRatio(PEG_BOARD_ASPECT)
             .pile(pile, owner = null, touch, card = Corner * 2)
             // Not clipped, for the pegs stand out over its edge
             .shadow(4.dp, RoundedCornerShape(Corner), clip = false)

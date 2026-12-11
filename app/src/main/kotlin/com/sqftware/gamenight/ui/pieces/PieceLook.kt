@@ -69,6 +69,7 @@ val PieceKind.look: PieceLook get() = when (this) {
     PieceKind.PEG -> PegLook
     PieceKind.GEM -> GemLook
     PieceKind.PIN -> PinLook
+    PieceKind.PAPER, PieceKind.LETTER_DIE -> WordsLook
 }
 
 private val GemLook = OrbLook(row = 0, "stone")
@@ -135,8 +136,11 @@ private object CoinLook : PieceLook(R.string.cards, aspect = 1f, corner = 0.5f, 
     override fun Face(piece: Piece?, width: Dp, modifier: Modifier, speaks: Boolean, dimmed: Boolean, step: Int) = Picture(boardPictures.getValue("COIN"), modifier.size(width))
 }
 
-/** Its board draws it. */
-private object PegLook : PieceLook(R.string.board, aspect = 1f, corner = 0.5f, R.plurals.pieces_described) {
+private val PegLook = NoLook(R.string.board)
+private val WordsLook = NoLook(R.string.words)
+
+/** Of a pile that is drawn whole. */
+private class NoLook(called: Int) : PieceLook(called, aspect = 1f, corner = 0f, R.plurals.pieces_described) {
     @Composable
     override fun Face(piece: Piece?, width: Dp, modifier: Modifier, speaks: Boolean, dimmed: Boolean, step: Int) = Unit
 }

@@ -55,6 +55,12 @@ The app reads this file itself, so it holds only symbols made of paths that each
         <path fill="#c0362c" stroke="none" d="M45 42L48.2 46L45 50L41.8 46Z"/>
     </symbol>
 
+    <symbol id="Boggle" viewBox="0 0 64 64" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path fill="#0a6fb5" stroke="#1e1b16" stroke-width="2" d="M12 4L52 4Q60 4 60 12L60 52Q60 60 52 60L12 60Q4 60 4 52L4 12Q4 4 12 4Z"/>
+        <path fill="#efece2" stroke="#1e1b16" stroke-width="1.5" d="M13 10L27 10Q30 10 30 13L30 27Q30 30 27 30L13 30Q10 30 10 27L10 13Q10 10 13 10ZM37 10L51 10Q54 10 54 13L54 27Q54 30 51 30L37 30Q34 30 34 27L34 13Q34 10 37 10ZM13 34L27 34Q30 34 30 37L30 51Q30 54 27 54L13 54Q10 54 10 51L10 37Q10 34 13 34ZM37 34L51 34Q54 34 54 37L54 51Q54 54 51 54L37 54Q34 54 34 51L34 37Q34 34 37 34Z"/>
+        <path fill="none" stroke="#24307a" d="M15 26L20 14L25 26M17 22L23 22M39 14L49 14M44 14L44 26M16 49L16 38L20 44L24 38L24 49M39 38L39 50M39 38L44 38Q49 38 49 41Q49 44 44 44L39 44M44 44L49 50"/>
+    </symbol>
+
     <symbol id="Bridge" viewBox="0 0 64 64" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path fill="#ffffff" stroke="#1e1b16" d="M34 6L54 6Q58 6 58 10L58 30Q58 34 54 34L34 34Q30 34 30 30L30 10Q30 6 34 6Z"/>
         <path fill="#ffffff" stroke="#1e1b16" d="M10 30L30 30Q34 30 34 34L34 54Q34 58 30 58L10 58Q6 58 6 54L6 34Q6 30 10 30Z"/>
@@ -234,6 +240,13 @@ The app reads this file itself, so it holds only symbols made of paths that each
         <path fill="#1e1b16" stroke="#1e1b16" d="M21.5 28C19 17 25 12 32 12C39 12 45 17 42.5 28C41 23 38 20 36 20C32 21 28 20 26 18C24 21 22 24 21.5 28Z"/>
         <path fill="#ffffff" stroke="#1e1b16" d="M23.5 28C23.5 26 25 24.5 27 24.5C29 24.5 30.5 26 30.5 28C30.5 30 29 31.5 27 31.5C25 31.5 23.5 30 23.5 28ZM33.5 28C33.5 26 35 24.5 37 24.5C39 24.5 40.5 26 40.5 28C40.5 30 39 31.5 37 31.5C35 31.5 33.5 30 33.5 28ZM30.5 28L33.5 28"/>
         <path fill="#1e1b16" stroke="none" d="M32 35C28.5 33 25.5 35.5 24.5 39C28 38.5 30 38.5 32 37.5C34 38.5 36 38.5 39.5 39C38.5 35.5 35.5 33 32 35Z"/>
+    </symbol>
+
+    <symbol id="Hangman" viewBox="0 0 64 64" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path fill="#f4f2ec" stroke="#1e1b16" stroke-width="2" d="M10 4L54 4Q58 4 58 8L58 56Q58 60 54 60L10 60Q6 60 6 56L6 8Q6 4 10 4Z"/>
+        <path fill="none" stroke="#b9cbe0" stroke-width="1" d="M7 16L57 16M7 26L57 26M7 36L57 36"/>
+        <path fill="none" stroke="#1e1b16" d="M16 44L48 44M42 44L42 11L25 11L25 16M25 16C19.500 16 19.500 24 25 24C30.500 24 30.500 16 25 16ZM25 24L25 33M25 27L19.500 30M25 27L30.500 30M25 33L21 39M25 33L29 39"/>
+        <path fill="none" stroke="#1e1b16" d="M14 54L21 54M28.500 54L35.500 54M43 54L50 54"/>
     </symbol>
 
     <symbol id="Hearts" viewBox="0 0 64 64" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
