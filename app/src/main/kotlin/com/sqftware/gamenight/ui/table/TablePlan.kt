@@ -287,8 +287,8 @@ class TablePlan(private val view: TableView, seats: List<SeatUi>, order: HandOrd
 
         chains.firstOrNull()?.let { Lane(it, seat, hand) }
     }
-    val whole: PileView? = view.piles.firstOrNull { it.kind.drawnWhole }
-    private val piles = view.piles.filter { it.layout != PileLayout.ASIDE && it != whole } - lanes.flatMap { listOfNotNull(it.chain, it.hand?.pile) }.toSet()
+    val wholes: List<PileView> = view.piles.filter { it.isWhole }
+    private val piles = view.piles.filter { it.layout != PileLayout.ASIDE && it !in wholes } - lanes.flatMap { listOfNotNull(it.chain, it.hand?.pile) }.toSet()
     val board: Board? = piles.mapNotNull { pile -> (pile.place as? PilePlace.Cell)?.let { it to pile } }.toMap().ifEmpty { null }?.let { Board(it, view.board) }
     private val covers = piles.mapNotNull { pile -> (pile.place as? PilePlace.Over)?.let { it.pile to pile } }.toMap()
     private val around = piles.filter { it.place is PilePlace.Around }.groupBy { (it.place as PilePlace.Around).pile }

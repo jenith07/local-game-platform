@@ -54,7 +54,7 @@ fun Keyboard(offer: Offer, onKey: (Char) -> Unit) {
     val typed = offer.typed
 
     Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(KeyGap), Alignment.CenterHorizontally) {
-        Box(Modifier.height(36.dp), Alignment.Center) { typed?.let { TypedLine(it) } }
+        TypedLine(typed)
         for (row in Rows) {
             // For its keys to be as wide as those over them
             Row(Modifier.fillMaxWidth(if (row.length == 9) 0.9f else 1f), Arrangement.spacedBy(KeyGap)) {
@@ -88,8 +88,11 @@ private fun RowScope.Key(key: Char, label: String, words: String, isLive: Boolea
     }
 }
 
+/** What is typed so far, in room that is kept for it. */
 @Composable
-private fun TypedLine(typed: Move.Write) {
+fun TypedLine(typed: Move.Write?) = Box(Modifier.height(36.dp), Alignment.Center) {
+    if (typed == null) return@Box
+
     Text(
         typed.line,
         Modifier.fillMaxWidth().padding(horizontal = 8.dp).testTag(TYPED_TAG).semantics { liveRegion = LiveRegionMode.Polite },

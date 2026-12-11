@@ -189,6 +189,9 @@ enum class Sound {
 
     /** Of one that came off. What is said with it is said large. */
     CHEER,
+
+    /** Of time running out. */
+    TIME_UP,
 }
 
 /**

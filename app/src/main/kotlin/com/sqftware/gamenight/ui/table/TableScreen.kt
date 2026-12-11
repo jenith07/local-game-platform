@@ -122,7 +122,7 @@ private fun LinkedTable(players: List<Player>, links: List<SeatLink>, role: Role
     val over = shown?.outcome != null
     val resultDue by produceState(initialValue = false, over) {
         if (over) {
-            delay(if (shown.view.hasBoard || shown.view.piles.any { it.kind.drawnWhole }) BOARD_MILLIS else LAST_PLAY_MILLIS)
+            delay(if (shown.view.hasBoard || shown.view.piles.any { it.isWhole }) BOARD_MILLIS else LAST_PLAY_MILLIS)
             value = true
         }
     }
@@ -157,6 +157,7 @@ private fun LinkedTable(players: List<Player>, links: List<SeatLink>, role: Role
                     holdup = if (over) null else holdup(role, players, shown.toAct, here = snapshots.keys, onWayOut = { leaving = true }),
                     live = settled.mapValues { openly(it.value.live) },
                     peek = peek,
+                    timer = shown.timer,
                 ),
                 onMove = { seat, move ->
                     settled.getValue(seat).onMove(move)

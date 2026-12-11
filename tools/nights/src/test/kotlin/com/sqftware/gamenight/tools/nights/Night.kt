@@ -323,14 +323,14 @@ internal class Night(private val seed: Long, private val world: World, private v
             for (version in 1..deal.latest) {
                 // What happened by itself was nobody's move
                 val (seat, move) = deal.moveTo(version) ?: continue
-                // A move answers what its seat saw since it last moved, so no one asking can account for two moves
+                // A move answers what its seat saw since it last moved, so no one asking can account for two moves, unless it writes
                 val answers = lastMoved.getOrDefault(seat, 0) until version
                 val asked = (seat == Seat(0) && hostAsked.any { (asked, seen) -> asked == move && seen in answers }) ||
                     guests.any { (end, it) -> it.match == match && it.move == move && it.seen in answers && (end.seats[match] ?: seat) == seat }
 
                 if (!asked) return "match $match: nobody in $seat asked for $move, made to $version"
                 if (deal.offered(version - 1, seat).none { it.covers(move) }) return "match $match: $seat was not offered $move, made to $version"
-                lastMoved[seat] = version
+                if (move !is Move.Write) lastMoved[seat] = version
             }
         }
 

@@ -61,6 +61,7 @@ import com.sqftware.gamenight.R
 import com.sqftware.gamenight.table.CardColor
 import com.sqftware.gamenight.table.Move
 import com.sqftware.gamenight.table.Offer
+import com.sqftware.gamenight.table.PieceKind
 import com.sqftware.gamenight.table.PileId
 import com.sqftware.gamenight.table.PileLayout
 import com.sqftware.gamenight.table.PilePlace
@@ -167,7 +168,7 @@ fun ControlRow(seat: SeatUi, ui: TableUi, offer: Offer, onMove: (Move) -> Unit, 
         val line = (width - if (ui.peek == null) 0.dp else PeekSize) * 4 / 5
         val wording = LocalWording.current
         val bidding = offer.bids[offer.bid]
-        val says = offer.says.map { Press(wording.of(it.word), offer, it, onMove, lesser = offer.picks || bidding != null || ui.view.hasKeyboard) }
+        val says = offer.says.map { Press(wording.of(it.word), offer, it, onMove, lesser = offer.picks || bidding != null || ui.view.hasKeyboard || offer.write != null) }
         val others = presses(seat, ui, offer, onMove) + listOfNotNull(bidding?.let { Press(wording.of(it.word), offer, it, onMove) })
         val inline = !narrow && fits(says + others, line)
 
@@ -184,7 +185,7 @@ fun ControlRow(seat: SeatUi, ui: TableUi, offer: Offer, onMove: (Move) -> Unit, 
                     !inline -> Words(offer, onMove)
                 }
                 BidPicker(offer, width, onChoose)
-                if (ui.view.hasKeyboard) Keyboard(offer, onKey)
+                if (ui.view.hasKeyboard) Keyboard(offer, onKey) else if (ui.view.piles.any { it.kind == PieceKind.LETTER_DIE }) TypedLine(offer.typed)
 
                 Row(Modifier.height(56.dp), Arrangement.spacedBy(Gap), Alignment.CenterVertically) {
                     ui.peek?.let { PeekButton(it, Modifier.align(Alignment.Bottom)) }

@@ -70,12 +70,14 @@ private val PieceKind.heard: Cue get() = when (this) {
     PieceKind.PAPER -> Cue.PEN_USED
     PieceKind.DIE -> Cue.DICE_ROLLED
     PieceKind.PIG -> Cue.PIGS_ROLLED
+    PieceKind.LETTER_DIE -> Cue.TRAY_SHAKEN
 }
 
 private val Sound.cue: Cue get() = when (this) {
     Sound.KNOCK -> Cue.KNOCK
     Sound.BUST -> Cue.BUST
     Sound.CHEER -> Cue.CHEER
+    Sound.TIME_UP -> Cue.TIME_UP
 }
 
 private fun isHeardOtherwise(before: TableView, now: TableView) = isDropped(before, now) || isHandful(before, now) || turnedOver(before, now).isNotEmpty() && travels(before, now).isEmpty()

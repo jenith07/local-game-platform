@@ -4,6 +4,8 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -64,10 +66,18 @@ private const val PITCH = 1.5f
 private const val LINE = 2.3f
 private const val LETTER_BOX = 10f
 
+/** A list, which starts below the top and right of the margin. */
+private const val LIST_TOP = 4f
+private const val LIST_LEFT = 12f
+
+private const val FIRST_RULE = 13f
+private const val RULE = 7.5f
+private const val MARGIN = 9f
+
 private const val PEN = 0.8f
 private const val PEN_MILLIS = 500
 
-private val Sheet = Color(0xFFF6F4EE)
+private val Paper = Color(0xFFF6F4EE)
 private val Ink = Color(0xFF1E1E26)
 private val Rule = Color(0xFFB9CBE0)
 private val Margin = Color(0xFFE58AA8)
@@ -76,6 +86,9 @@ private val symbols: Map<String, Path> by lazy { picturesIn(BoardPictures.pen).m
 
 /** A line on a sheet, by what it is of, and how thick it is. */
 private class Inked(val key: String, val line: Path, val thick: Float)
+
+/** All that is on a sheet, whose rules are from [firstRule] on down. */
+private class Page(val inked: List<Inked>, val firstRule: Float = FIRST_RULE, val rule: Float = RULE)
 
 /** Null for what nobody could write, which another device may send. */
 private fun inked(symbol: String, key: String, at: Offset, width: Float, box: Float = LETTER_BOX): Inked? = symbols[symbol]?.let { line ->
@@ -90,11 +103,11 @@ private fun inked(symbol: String, key: String, at: Offset, width: Float, box: Fl
     Inked("$key $symbol", placed, minOf(PEN, width * 0.14f))
 }
 
-/** Each with its [mark], which is a blank under it or a line through it. */
-private fun letters(text: String, key: String, at: Offset, width: Float, mark: String): List<Inked> = text.flatMapIndexed { index, letter ->
+/** Each with its [mark], if any, which is a blank under it or a line through it. */
+private fun letters(text: String, key: String, at: Offset, width: Float, mark: String?): List<Inked> = text.flatMapIndexed { index, letter ->
     val left = at + Offset(index * width * PITCH, 0f)
 
-    if (letter == ' ') emptyList() else listOf(mark, "$letter").mapNotNull { inked("PEN_$it", "$key $index", left, width) }
+    if (letter == ' ') emptyList() else listOfNotNull(mark, "$letter").mapNotNull { inked("PEN_$it", "$key $index", left, width) }
 }
 
 private fun word(text: String): List<Inked> {
@@ -140,23 +153,52 @@ private fun misses(texts: List<String>, most: Float = MISSED_LETTER): List<Inked
     return if (at.y + line > MISSES_HEIGHT) misses(texts, most * 0.9f) else crossed
 }
 
-private fun inked(pieces: List<Piece?>): List<Inked> {
+/** In columns, on rules as far apart as leaves room for them all on a sheet so [high]. */
+private fun listed(words: List<Written>, high: Float): Page {
+    fun rows(rule: Float) = ((high - LIST_TOP) / rule).toInt().coerceAtLeast(1)
+    fun widths(rule: Float) = words.chunked(rows(rule)) { column -> (column.maxOf { it.text.length } + 1) * rule / LINE * PITCH }
+
+    val rule = generateSequence(RULE) { it * 0.9f }.first { LIST_LEFT + widths(it).sum() <= WIDE }
+    val lefts = widths(rule).runningFold(LIST_LEFT, Float::plus)
+    val letter = rule / LINE
+    val inked = words.flatMapIndexed { index, (text, isCrossed) ->
+        val at = Offset(lefts[index / rows(rule)], LIST_TOP + index % rows(rule) * rule)
+
+        letters(text, "line $index", at, letter, if (isCrossed) "STRUCK" else null)
+    }
+
+    return Page(inked, LIST_TOP + letter * 1.7f, rule)
+}
+
+private fun drawn(pieces: List<Piece?>): Page {
     val (missed, words) = pieces.filterIsInstance<Written>().filter { it.text.isNotEmpty() }.partition { it.isCrossed }
     val gallows = pieces.filterIsInstance<Gallows>().flatMap { (strokes) -> (1..strokes).mapNotNull { inked("GALLOWS_$it", "", GallowsAt, GALLOWS_SIZE, GALLOWS_BOX) } }
 
-    return gallows + misses(missed.map { it.text }) + words.flatMap { word(it.text) }
+    return Page(gallows + misses(missed.map { it.text }) + words.flatMap { word(it.text) })
 }
 
-/** A sheet of paper with all that is put down on it, where what is new is seen to be drawn. */
+/** A sheet with a gallows on it, and the word it is drawn for. */
+internal val Drawing = Whole(HIGH / WIDE) { pile, _, _, modifier -> Sheet(pile, remember(pile.pieces) { drawn(pile.pieces) }, modifier) }
+
+/** One with a list of words. */
+internal val WordSheet = Whole(aspect = 0.42f, share = 0.3f) { pile, _, _, modifier ->
+    BoxWithConstraints(modifier) {
+        val high = WIDE * (maxHeight / maxWidth)
+
+        Sheet(pile, remember(pile.pieces, high) { listed(pile.pieces.filterIsInstance<Written>().filter { it.text.isNotEmpty() }, high) }, Modifier.fillMaxSize())
+    }
+}
+
+/** A sheet of paper, where what is new on it is seen to be drawn. */
 @Composable
-fun Paper(pile: PileView, modifier: Modifier = Modifier) {
-    val inked = remember(pile.pieces) { inked(pile.pieces) }
-    var drawn by remember { mutableStateOf(inked.map { it.key }) }
+private fun Sheet(pile: PileView, page: Page, modifier: Modifier) {
+    val inked = page.inked
+    var drawn by remember { mutableStateOf(inked.map { it.key }.toSet()) }
     val progress = remember(inked) { Animatable(0f) }
 
     LaunchedEffect(inked) {
         progress.animateTo(1f, tween(PEN_MILLIS))
-        drawn = inked.map { it.key }
+        drawn = inked.map { it.key }.toSet()
     }
 
     val read = (listOf(pile.label) + pile.pieces.filterIsInstance<Written>().map { if (it.isCrossed) "no ${it.text}" else it.text }).joinToString().shown(longest = 200)
@@ -166,13 +208,15 @@ fun Paper(pile: PileView, modifier: Modifier = Modifier) {
             .testTag(pileTag(pile.id))
             .semantics { contentDescription = read }
             .shadow(4.dp)
-            .background(Sheet, RoundedCornerShape(3.dp))
+            .background(Paper, RoundedCornerShape(3.dp))
             .drawBehind {
+                val high = WIDE * size.height / size.width
+
                 scale(size.width / WIDE, Offset.Zero) {
-                    for (rule in 0 until 10) {
-                        drawLine(Rule, Offset(0f, 13 + rule * 7.5f), Offset(WIDE, 13 + rule * 7.5f), strokeWidth = 0.25f)
+                    for (rule in generateSequence(page.firstRule) { it + page.rule }.takeWhile { it < high - 2 }) {
+                        drawLine(Rule, Offset(0f, rule), Offset(WIDE, rule), strokeWidth = 0.25f)
                     }
-                    drawLine(Margin, Offset(9f, 0f), Offset(9f, HIGH), strokeWidth = 0.3f)
+                    drawLine(Margin, Offset(MARGIN, 0f), Offset(MARGIN, high), strokeWidth = 0.3f)
 
                     for (each in inked) {
                         val effect = if (each.key in drawn) null else each.line.upTo(progress.value)

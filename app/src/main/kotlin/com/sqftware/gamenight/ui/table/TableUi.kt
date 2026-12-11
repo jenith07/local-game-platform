@@ -12,6 +12,7 @@ import com.sqftware.gamenight.table.PileId
 import com.sqftware.gamenight.table.PileView
 import com.sqftware.gamenight.table.Seat
 import com.sqftware.gamenight.table.TableView
+import com.sqftware.gamenight.table.Timer
 import com.sqftware.gamenight.ui.HideAmongRecentApps
 
 /**
@@ -22,7 +23,7 @@ data class SeatUi(val seat: Seat, val name: String, val toAct: Boolean, val here
 
 /**
  * Everything the table draws, with the [moves] each seat played on this device is offered, of which it can make those that
- * are [live], and the [peek] it takes to see its hand, if any.
+ * are [live], the [peek] it takes to see its hand, and the [timer] that is running, if any.
  */
 data class TableUi(
     val view: TableView,
@@ -31,6 +32,7 @@ data class TableUi(
     val holdup: Holdup? = null,
     val live: Map<Seat, List<Move>> = moves,
     val peek: Peek? = null,
+    val timer: Timer? = null,
 )
 
 /** How a pile answers a touch. */

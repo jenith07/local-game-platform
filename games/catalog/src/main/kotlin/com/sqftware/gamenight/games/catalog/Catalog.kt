@@ -3,6 +3,7 @@ package com.sqftware.gamenight.games.catalog
 import com.sqftware.gamenight.games.backgammon.Backgammon
 import com.sqftware.gamenight.games.blackjack.Blackjack
 import com.sqftware.gamenight.games.bs.Bs
+import com.sqftware.gamenight.games.boggle.Boggle
 import com.sqftware.gamenight.games.bridge.Bridge
 import com.sqftware.gamenight.games.checkers.Checkers
 import com.sqftware.gamenight.games.chess.Chess
@@ -59,6 +60,7 @@ import com.sqftware.gamenight.table.Game
 val Catalog: List<Game<*>> = listOf(
     Backgammon,
     Blackjack,
+    Boggle,
     Bs,
     Bridge,
     Checkers,

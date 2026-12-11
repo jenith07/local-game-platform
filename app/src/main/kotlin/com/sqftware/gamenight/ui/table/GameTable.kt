@@ -260,10 +260,10 @@ private fun Strips(plan: TablePlan, strips: List<Strip>, board: Board?, ui: Tabl
         val said = type.titleMedium.height() + print * lines + Gap * (strips.size + lines) + seated
         val room = maxHeight - said - Gap - if (plan.shared in strips) MiddleRoom else 0.dp
         val sheet = ui.view.sheet?.let { it.height(plan.seats.size, maxWidth, room) + Gap } ?: 0.dp
-        val whole = plan.whole?.kind?.look?.let { min(maxWidth * it.aspect, room * it.share) + Gap } ?: 0.dp
+        val wholes = Wholes(plan.wholes, maxWidth, room)
         val boarded = board?.let { it.height(maxWidth, room - plan.besideBoard) + Gap } ?: 0.dp
         val lanes = if (plan.lanes.isEmpty()) 0.dp else lanesHeight(plan.lanes.size, room) + Gap
-        val middle = plan.middleCard(maxWidth, maxHeight - said - sheet - whole - boarded - lanes, name, strips)
+        val middle = plan.middleCard(maxWidth, maxHeight - said - sheet - wholes.height - boarded - lanes, name, strips)
         val (ours, theirs) = ui.view.scores.partition { plan.near.seat in it.side }
 
         Column(Modifier.fillMaxSize(), Arrangement.spacedBy(Gap, Alignment.CenterVertically)) {
@@ -289,11 +289,7 @@ private fun Strips(plan: TablePlan, strips: List<Strip>, board: Board?, ui: Tabl
                 Across(it, Alignment.TopCenter)
             }
             Across(plan.farMiddle, Alignment.BottomCenter)
-            plan.whole?.let {
-                val modifier = Modifier.height(whole - Gap).aspectRatio(1 / it.kind.look.aspect).align(Alignment.CenterHorizontally)
-
-                if (it.kind == PieceKind.PEG) PegBoard(it, touches.piles[it.id], modifier) else Paper(it, modifier)
-            }
+            if (plan.wholes.isNotEmpty()) wholes.Draw(ui, touches, Modifier.align(Alignment.CenterHorizontally))
             board?.let { BoardCells(it, ui.seats, touches.piles, Modifier.fillMaxWidth().height(boarded - Gap)) }
             Across(plan.shared, Alignment.Center, ours, theirs)
             Words(ui.view.notice, ui.seats, Modifier.alpha(if (plan.board == null || LocalFlight.current.isSeen) 1f else 0f))

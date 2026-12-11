@@ -188,9 +188,9 @@ class Guest(private val clock: TimeSource = TimeSource.Monotonic) {
                 if ((message.toAct + message.places.orEmpty().flatten()).any { it.index !in place.players.indices }) {
                     return parted(Parting.OTHER_VERSION)
                 } else if (showing != null) {
-                    showing.show(message.snapshot)
+                    showing.show(message.snapshot())
                 } else {
-                    link = Link(message.match, place.seat, message.snapshot)
+                    link = Link(message.match, place.seat, message.snapshot())
                     standing.update { it.copy(place = place.copy(link = link)) }
                 }
             }

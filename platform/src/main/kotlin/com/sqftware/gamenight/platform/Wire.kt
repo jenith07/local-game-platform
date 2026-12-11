@@ -5,6 +5,11 @@ import com.sqftware.gamenight.table.Outcome
 import com.sqftware.gamenight.table.Seat
 import com.sqftware.gamenight.table.Snapshot
 import com.sqftware.gamenight.table.TableView
+import com.sqftware.gamenight.table.Timer
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.TimeSource
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -35,7 +40,7 @@ enum class Parting {
 const val PROTOCOL = 2
 
 /** As [PROTOCOL], for the moves and views in them: any change that `TableWireTest` shows up. */
-const val TABLE_WIRE = 38
+const val TABLE_WIRE = 39
 
 @Serializable
 internal sealed interface FromGuest {
@@ -58,6 +63,13 @@ internal sealed interface FromGuest {
     @Serializable
     @SerialName("heard")
     data class Heard(val call: Int) : FromGuest
+}
+
+/** As much as is [left] of the time that seats have, in milliseconds of so many in all. */
+@Serializable
+internal data class TimeLeft(val lasts: Long, val left: Long) {
+    /** Within reason, whatever a host says. */
+    fun timer() = Timer(lasts.milliseconds.coerceIn(1.milliseconds, 1.hours), TimeSource.Monotonic.markNow() + left.milliseconds.coerceIn(Duration.ZERO, 1.hours))
 }
 
 @Serializable
@@ -89,8 +101,10 @@ internal sealed interface FromHost {
         val view: TableView,
         val moves: List<Move>,
         val promptedSince: List<Int?> = emptyList(),
+        val timer: TimeLeft? = null,
     ) : FromHost {
-        val snapshot get() = Snapshot(version, view, moves, offeredSince, toAct, places?.let(::Outcome), promptedSince)
+        /** Read as soon as it gets here, which is when the time that is left is counted from. */
+        fun snapshot() = Snapshot(version, view, moves, offeredSince, toAct, places?.let(::Outcome), promptedSince, timer?.timer())
     }
 
     /** Asks a guest to say [FromGuest.Heard] once it is past a moment of a race. */
@@ -118,4 +132,4 @@ internal fun readFromHost(text: String): FromHost? = runCatching { format.decode
 /** Whether [text] shows a game, even to an app that cannot read it. */
 internal fun isShowing(text: String): Boolean = runCatching { format.parseToJsonElement(text).jsonObject["type"] == JsonPrimitive("showing") }.getOrDefault(false)
 
-internal fun Snapshot.showing(match: Int) = FromHost.Showing(match, version, offeredSince, toAct, outcome?.places, view, moves, promptedSince)
+internal fun Snapshot.showing(match: Int) = FromHost.Showing(match, version, offeredSince, toAct, outcome?.places, view, moves, promptedSince, timer?.let { TimeLeft(it.lasts.inWholeMilliseconds, -it.end.elapsedNow().inWholeMilliseconds) })

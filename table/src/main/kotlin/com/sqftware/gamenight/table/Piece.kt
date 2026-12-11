@@ -9,9 +9,9 @@ sealed interface Piece
 
 /**
  * What every piece of a pile is, which can be told even from those whose faces are not seen. One that [isRolled] is so where it lies,
- * one that [isHinged] is flipped where it stands, and others move from pile to pile. One that [isCard] may be held, drawn and played, even beside a board. A pile of those that are [drawnWhole] is drawn as one thing.
+ * one that [isHinged] is flipped where it stands, and others move from pile to pile. One that [isCard] may be held, drawn and played, even beside a board.
  */
-enum class PieceKind(val isRolled: Boolean = false, val isHinged: Boolean = false, val isCard: Boolean = false, val drawnWhole: Boolean = false) {
+enum class PieceKind(val isRolled: Boolean = false, val isHinged: Boolean = false, val isCard: Boolean = false) {
     CARD(isCard = true),
     DEED(isCard = true),
     DIE(isRolled = true),
@@ -36,10 +36,13 @@ enum class PieceKind(val isRolled: Boolean = false, val isHinged: Boolean = fals
     PIN,
 
     /** In a board with tracks of holes for them. */
-    PEG(drawnWhole = true),
+    PEG,
 
     /** Put down on a sheet of paper. */
-    PAPER(drawnWhole = true),
+    PAPER,
+
+    /** In a square tray, under a lid until their faces are seen. */
+    LETTER_DIE(isRolled = true),
 }
 
 @Serializable
@@ -294,6 +297,15 @@ data class Gallows(val strokes: Int) : Piece {
     companion object {
         /** All there are: the ground, the post, the beam and the rope, then a head, a body, two arms and two legs. */
         const val STROKES = 10
+    }
+}
+
+/** A die with a letter on top, or two, so many quarter [turns] around. */
+@Serializable
+@SerialName("letterDie")
+data class LetterDie(val letters: String, val turns: Int) : Piece {
+    init {
+        require(letters.length in 1..2 && letters.all { it in Move.Write.LETTERS } && turns in 0..3) { "No die shows $letters turned $turns times" }
     }
 }
 

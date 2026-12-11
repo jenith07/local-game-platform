@@ -35,9 +35,11 @@ enum class Cue {
 
     DICE_ROLLED,
     PIGS_ROLLED,
+    TRAY_SHAKEN,
     KNOCK,
     BUST,
     CHEER,
+    TIME_UP,
     YOUR_TURN,
     GAME_OVER,
     ;

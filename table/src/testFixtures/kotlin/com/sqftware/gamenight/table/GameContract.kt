@@ -242,6 +242,12 @@ abstract class GameContract<S>(private val game: Game<S>) {
                 throw AssertionError("$description: not over, yet it waits on nobody at version ${match.version}")
             }
 
+            if (match.timer != null && random.nextInt(20) == 0) {
+                match = match.timeUp()
+                yield(match)
+                continue
+            }
+
             val seat = match.able.random(random)
             val move = choose(match.snapshot(seat), random)
             val before = match

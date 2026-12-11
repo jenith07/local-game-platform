@@ -26,7 +26,7 @@ const MARKS = ['', '✗', '✓'];
 const CHIPS = sound('chips', 6);
 
 // What is heard with what the game says
-const SAID = { KNOCK: sound('knock', 1), BUST: sound('bust', 1), CHEER: sound('cheer', 1) };
+const SAID = { KNOCK: sound('knock', 1), BUST: sound('bust', 1), CHEER: sound('cheer', 1), TIME_UP: sound('time_up', 1) };
 
 // And as one is taken off a board, turned over on it or dropped into it
 const TAKEN = sound('taken', 3);
@@ -121,6 +121,14 @@ const act = {
         if (now?.keys.has(key)) act.play(now.keys.get(key));
         else if (key === 'Enter' && now?.written) act.play(now.written);
         else if (key !== 'Enter' && now?.typed) act.choose(now.type(key));
+    },
+
+    /** Writes down what has been typed, or if it is not enough, has it all typed anew. */
+    write() {
+        const { written } = offer();
+
+        if (written) act.play(written);
+        act.choose(null);
     },
 
     sort() {
@@ -255,6 +263,8 @@ function offer() {
     return showing && new Offer(showing.view, line.state.returning ? [] : showing.moves, picked, chosen);
 }
 
+const isTyped = () => line.state.showing?.view.hasKeyboard || offer()?.typed;
+
 const order = () => localStorage.getItem(`order:${line.state.place?.game}`) ?? (line.state.showing?.view.bySuit ? 'suit' : 'rank');
 
 /** What this seat has marked in its notebook in this game. */
@@ -293,7 +303,7 @@ else show();
 
 // A button that is clicked does not take the focus, which it would keep as something else
 addEventListener('mousedown', (event) => {
-    if (line.state.showing?.view.hasKeyboard && event.target.closest('button')) event.preventDefault();
+    if (isTyped() && event.target.closest('button')) event.preventDefault();
 });
 
 addEventListener('keydown', (event) => {
@@ -302,7 +312,7 @@ addEventListener('keydown', (event) => {
     if (reading || ctrlKey || metaKey || altKey || presses || target.matches('input')) return;
 
     const name = key.length === 1 ? key.toUpperCase() : key;
-    if (!line.state.showing?.view.hasKeyboard || !/^([A-Z ]|Enter|Backspace)$/.test(name)) return;
+    if (!isTyped() || !/^([A-Z ]|Enter|Backspace)$/.test(name)) return;
 
     event.preventDefault();
     act.key(name);

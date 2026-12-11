@@ -14,7 +14,7 @@ fun interface Pace {
         /** Once players have had long enough to see what came before. */
         @OptIn(DelicateCoroutinesApi::class)
         val UNHURRIED = Pace { pause, next ->
-            // A moment is all it can outlast its game by
+            // It may outlast its game, by no more than that
             GlobalScope.launch {
                 delay(pause)
                 next()
