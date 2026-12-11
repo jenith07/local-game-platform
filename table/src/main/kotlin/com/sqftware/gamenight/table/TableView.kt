@@ -127,6 +127,9 @@ enum class Shade {
 
     /** On a map of open country, where anything that is not a cell is water. */
     FIELD,
+
+    /** On a wooden board, a hollow for one marble. */
+    DIMPLE,
 }
 
 /** A board with a picture printed on all of it, so many cells across and down, of which only those in use need be piles. */

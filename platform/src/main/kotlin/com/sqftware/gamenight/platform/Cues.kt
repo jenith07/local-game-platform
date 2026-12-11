@@ -20,6 +20,7 @@ enum class Cue {
     GEM_MOVED,
     PIN_MOVED,
     STONE_MOVED,
+    MARBLE_MOVED,
 
     /** Several pieces have been taken at once out of a hollow in a board. */
     HANDFUL_TAKEN,

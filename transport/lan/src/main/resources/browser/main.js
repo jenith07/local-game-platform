@@ -18,7 +18,7 @@ const GLIMPSE = 150;
 // What is heard as a piece of each kind comes to another pile
 const CHECKER = sound('checker', 3);
 const FLAP = sound('flap', 3);
-const MOVED = { DOMINO: sound('tile', 4), CHECKER, MARK: CHECKER, CHESSMAN: CHECKER, BLOCK: CHECKER, TOKEN: CHECKER, PEG: CHECKER, SOLDIER: CHECKER, COIN: sound('coin', 1), GEM: sound('gem', 1), PIN: sound('pin', 1), STONE: sound('stone', 1), FLAP, PORTRAIT: FLAP };
+const MOVED = { DOMINO: sound('tile', 4), CHECKER, MARK: CHECKER, CHESSMAN: CHECKER, BLOCK: CHECKER, TOKEN: CHECKER, PEG: CHECKER, SOLDIER: CHECKER, COIN: sound('coin', 1), GEM: sound('gem', 1), PIN: sound('pin', 1), STONE: sound('stone', 1), MARBLE: sound('marble', 1), FLAP, PORTRAIT: FLAP };
 
 // What a click on a place in a notebook writes there, after what is there now, as the app's Notebook has it
 const MARKS = ['', '✗', '✓'];

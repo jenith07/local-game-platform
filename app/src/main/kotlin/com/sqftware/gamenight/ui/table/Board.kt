@@ -488,7 +488,7 @@ private fun Modifier.painted(shade: Shade, layout: PileLayout, far: Boolean): Mo
         Shade.HOLES -> return background(Behind)
         // Which are printed
         Shade.SHEET, Shade.PRINTED, Shade.MARQUEE, Shade.BARE, Shade.CHOICE, Shade.FIELD -> return this
-        Shade.PIT, Shade.PEGHOLE, Shade.CROSSING -> return clip(CircleShape)
+        Shade.PIT, Shade.PEGHOLE, Shade.CROSSING, Shade.DIMPLE -> return clip(CircleShape)
         Shade.RED_TRAY, Shade.BLUE_TRAY -> return padding(Frame).background(Color.Black.copy(alpha = 0.35f), RoundedCornerShape(Frame))
     }
     if (isSquare) {

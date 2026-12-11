@@ -137,7 +137,35 @@ function field() {
     `];
 }
 
-for (const [title, draw] of Object.entries({ pits, pegholes, field, crossings9: () => crossings(9), crossings13: () => crossings(13), crossings19: () => crossings(19) })) {
+/** The star of Chinese Checkers, whose holes are two cells wide, in seventeen rows. */
+function dimples() {
+    const [w, h, columns] = [40, 69.28, 26];
+    const [whole, tall] = [w * columns, h * 17];
+    const across = [1, 2, 3, 4, 13, 12, 11, 10, 9, 10, 11, 12, 13, 4, 3, 2, 1];
+    const at = (row, hole) => [whole / 2 + (hole - (across[row] - 1) / 2) * w * 2, (row + .5) * h];
+    const holes = across.flatMap((count, row) => Array.from({ length: count }, (_, hole) => at(row, hole)));
+    const isBeside = ([x, y], [toX, toY]) => Math.abs(Math.hypot(toX - x, toY - y) - w * 2) < 1 && (toY > y + 1 || toX > x && Math.abs(toY - y) < 1);
+    const lines = holes.flatMap((from) => holes.filter((to) => isBeside(from, to)).map((to) => `M${from}L${to}`)).join('');
+    const star = `M${[at(0, 0), at(4, 8), at(4, 12), at(8, 8), at(12, 12), at(12, 8), at(16, 0), at(12, 4), at(12, 0), at(8, 0), at(4, 0), at(4, 4)].join('L')}Z`;
+    const points = [[at(0, 0), at(3, 0), at(3, 3)], [at(4, 12), at(4, 9), at(7, 9)], [at(12, 12), at(12, 9), at(9, 9)], [at(16, 0), at(13, 0), at(13, 3)], [at(12, 0), at(12, 3), at(9, 0)], [at(4, 0), at(4, 3), at(7, 0)]];
+    const inlay = (d, width, color, more = '') => `<path d="${d}" fill="${color}" stroke="${color}" stroke-width="${width}" stroke-linejoin="round" ${more}/>`;
+    const hole = ([x, y]) => `<circle cx="${x + 1.5}" cy="${y + 2}" r="20" fill="#fff6e0" opacity=".55"/><circle cx="${x}" cy="${y}" r="19" fill="#5a3210"/><circle cx="${x}" cy="${y}" r="19" fill="url(#dimple)"/>`;
+
+    return [whole, Math.round(tall), `
+        ${noise('grain', .05, .0018, [.46, .27, .1], 1.2)}${noise('fine', .35, .004, [.45, .27, .12], .7)}
+        ${gradient('wood', [[0, '#dcb984'], [.5, '#e8cb9a'], [1, '#d8b27a']], ACROSS, 'linearGradient')}
+        ${gradient('dimple', [[0, '#e2bd86'], [.45, '#b98650'], [1, '#5f3714']], 'cx=".64" cy=".7" r=".7"')}
+    `, `
+        <rect width="${whole}" height="${tall}" fill="url(#wood)"/>
+        ${inlay(star, 76, '#6e4420')}${inlay(star, 70, '#f0dcb2')}
+        ${points.map((corners) => inlay(`M${corners.join('L')}Z`, 62, '#c48f54')).join('')}
+        <rect width="${whole}" height="${tall}" filter="url(#grain)"/><rect width="${whole}" height="${tall}" filter="url(#fine)"/>
+        <path d="${lines}" stroke="#4a2c12" stroke-width="2.4" opacity=".6"/>
+        ${holes.map(hole).join('')}
+    `];
+}
+
+for (const [title, draw] of Object.entries({ pits, pegholes, field, dimples, crossings9: () => crossings(9), crossings13: () => crossings(13), crossings19: () => crossings(19) })) {
     const [width, height, defs, drawing] = draw();
     const board = new Image();
     board.src = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><defs>${defs}</defs>${drawing}</svg>`)}`;

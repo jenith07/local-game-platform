@@ -47,7 +47,7 @@ const plain = (text) => text?.replace(/[♣♦♥♠]/g, '$&\uFE0E');
 export const isWide = matchMedia('(orientation: landscape)');
 
 // The boards that are pictures, by the shade of their cells
-const PICTURED = { PIT: 'painted pits', PEGHOLE: 'painted pegholes', FIELD: 'painted field', CROSSING: 'painted crossings' };
+const PICTURED = { PIT: 'painted pits', PEGHOLE: 'painted pegholes', FIELD: 'painted field', DIMPLE: 'painted dimples', CROSSING: 'painted crossings' };
 
 /** Where one of a heap lies in a hollow, which may be a long one, from the middle of it to its edge, as the app's PicturedBoard has it. */
 function strewn(index, { column, row, columns, rows }) {

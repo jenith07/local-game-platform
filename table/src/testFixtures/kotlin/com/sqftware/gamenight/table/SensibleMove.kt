@@ -10,7 +10,7 @@ import kotlin.random.Random
  * says something else, as to call the last bid, and mostly passes if it can. Before any of that, it mostly lays what it can, as many cards at once as it
  * can, in the rows in the middle of the table or where those are to be. Where its cards are said to be of a rank, they mostly are, if it has any. It
  * swaps cards, or turns pieces on a board, about half as often as it could, so as to be done with it. It mostly rolls dice again while it can, and keeps
- * any but all of them. On a board it moves while it can, and only now and then says anything, which is never to end the game early, but where it could also end its turn it soon does.
+ * any but all of them. On a board it moves while it can, mostly as far forward as it can, and only now and then says anything, which is never to end the game early, but where it could also end its turn it soon does.
  */
 fun Snapshot.sensibleMove(random: Random): Move? {
     val bids = moves.mapNotNull { (it as? Move.Say)?.word?.toIntOrNull() }.sorted().take(3)
@@ -28,7 +28,7 @@ fun Snapshot.sensibleMove(random: Random): Move? {
         return roll.copy(kept = roll.kept.shuffled(random).drop(1).filter { random.nextBoolean() }.sorted())
     }
 
-    val cells = view.piles.filter { it.place is PilePlace.Cell }.mapTo(mutableSetOf()) { it.id }
+    val cells = view.piles.mapNotNull { pile -> (pile.place as? PilePlace.Cell)?.let { pile.id to it.row } }.toMap()
     val settled = moves.filterNot { it is Move.Swap || it is Move.Flip && it.from in cells }
     if (settled.isNotEmpty() && settled.size < moves.size && random.nextBoolean()) {
         return settled.random(random)
@@ -37,11 +37,12 @@ fun Snapshot.sensibleMove(random: Random): Move? {
     val plays = moves.filterIsInstance<Move.Play>()
     val onBoard = plays.filter { it.to in cells }
     if (onBoard.isNotEmpty()) {
-        if (endTurn in moves && random.nextBoolean()) return endTurn
+        if (endTurn in moves) return if (random.nextBoolean()) endTurn else onBoard.random(random)
 
         val said = moves.filter { it is Move.Say && it !in endings && random.nextInt(10) == 0 }
+        val forward = onBoard.groupBy { cells[it.from]?.minus(cells.getValue(it.to)) ?: 0 }.maxBy { it.key }.value
 
-        return said.ifEmpty { onBoard }.random(random)
+        return said.ifEmpty { if (random.nextInt(4) == 0) onBoard else forward }.random(random)
     }
 
     val rows = view.piles.filter { it.id.seat == null && (it.layout == PileLayout.ROW || it.layout == PileLayout.STACK && it.pieces.isEmpty()) }.map { it.id }

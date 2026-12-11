@@ -379,6 +379,7 @@ export const LOOKS = {
     PICTURE_CARD: { called: 'Cards', draw: drawPictureCard, pile: 'pictureCards', isCard: true, aspect: 1.5, pick: 'Pick a card', spoken: ({ name }) => name },
     COIN: { called: 'Cards', draw: drawCoin, pile: 'coins' },
     GEM: { called: 'Board', draw: drawOrb, pile: '', pick: 'Click a piece', spoken: ({ color }) => `${color} stone` },
+    MARBLE: { called: 'Board', draw: drawOrb, pile: '', pick: 'Click a piece', spoken: ({ color }) => `${color} marble` },
     PIN: { called: 'Board', draw: drawOrb, pile: '', pick: 'Click a piece', spoken: ({ color }) => `${color} peg` },
     STONE: { called: 'Board', draw: drawOrb, pile: '', pick: 'Click a piece', spoken: ({ color, isMark }) => `${color} ${isMark ? 'mark' : 'stone'}` },
     SOLDIER: { called: 'Board', draw: drawSoldier, pile: '', pick: 'Click a piece', spoken: ({ color, role = 'piece' }) => `${color} ${role}` },

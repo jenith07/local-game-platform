@@ -424,6 +424,7 @@ button.cell:has(.can, .picked) { touch-action: none; }
 .pegholes .cell.spread { --fill: .3; display: grid; grid: repeat(2, calc(var(--card) * var(--fill))) / repeat(2, calc(var(--card) * var(--fill))); place-content: center; gap: calc(var(--card) * .03); }
 .board.field { --tall: 1; --fill: .98; border-color: #4a5878; background: url(field.webp) 0 0 / 100% 100%; }
 .field .cell, .painted.field .cell.can::after { border-radius: 16%; }
+.board.dimples { --least: 10px; --tall: 1.732; --fill: 1.56; border-color: #b8894e; background: url(dimples.webp) 0 0 / 100% 100%; }
 .board.crossings { --room: calc((100dvh - 326px) / var(--rows)); --tall: 1; --fill: .97; border-color: #b98a3c; background: url(crossings9.webp) 0 0 / 100% 100%; }
 .crossings.across-13 { background-image: url(crossings13.webp); }
 .crossings.across-19 { background-image: url(crossings19.webp); }

@@ -42,6 +42,7 @@ enum class PieceKind(val isRolled: Boolean = false, val isHinged: Boolean = fals
     PEG,
     STONE,
     SOLDIER,
+    MARBLE,
 }
 
 @Serializable

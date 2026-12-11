@@ -68,6 +68,7 @@ private val PieceKind.heard: Cue get() = when (this) {
     PieceKind.GEM -> Cue.GEM_MOVED
     PieceKind.PIN -> Cue.PIN_MOVED
     PieceKind.STONE -> Cue.STONE_MOVED
+    PieceKind.MARBLE -> Cue.MARBLE_MOVED
     PieceKind.DIE -> Cue.DICE_ROLLED
     PieceKind.PIG -> Cue.PIGS_ROLLED
 }
