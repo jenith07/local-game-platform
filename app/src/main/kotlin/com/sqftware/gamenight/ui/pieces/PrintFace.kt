@@ -10,7 +10,7 @@ import com.sqftware.gamenight.R
 import com.sqftware.gamenight.table.Deck
 import com.sqftware.gamenight.table.Print
 
-private val sheets = mapOf(Deck.COURT to R.drawable.court).mapValues { (deck, id) -> PictureSheet(id, columns = Print.sheets.getValue(deck).size + 1, rows = 1, room = 1f) }
+private val sheets = mapOf(Deck.COURT to R.drawable.court, Deck.LOYALTY to R.drawable.loyalty, Deck.MISSION to R.drawable.mission, Deck.TABLEAU to R.drawable.tableau).mapValues { (deck, id) -> PictureSheet(id, columns = Print.sheets.getValue(deck).size + 1, rows = 1, room = 1f) }
 
 /** The whole of a card of [deck], or with no [print] its back. */
 @Composable

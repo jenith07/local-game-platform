@@ -15,6 +15,7 @@ import com.sqftware.gamenight.table.PieceKind
 import com.sqftware.gamenight.table.PileLayout
 import com.sqftware.gamenight.table.PilePlace
 import com.sqftware.gamenight.table.PileView
+import com.sqftware.gamenight.table.Print
 import com.sqftware.gamenight.table.Seat
 import com.sqftware.gamenight.table.TableView
 import com.sqftware.gamenight.table.isNamed
@@ -92,7 +93,7 @@ data class Spot(
     private val acesLow: Boolean = false,
     val rows: Int = 1,
     val owner: SeatUi? = null,
-    private val deck: Deck = Deck.PLAYING,
+    val deck: Deck = Deck.PLAYING,
 ) {
     val look: PieceLook get() = pile.kind.look
     private val isAllFaceCards get() = pile.kind == PieceKind.CARD && deck.isAllFace
@@ -296,7 +297,7 @@ class TablePlan(private val view: TableView, seats: List<SeatUi>, order: HandOrd
     /** In turn from the one that is near. */
     val seats: List<SeatUi> = listOf(near) + far
 
-    val hand: Spot? = piles.firstOrNull { it.id.seat == near.seat && it.isHand }?.let { Spot(it, order = order, acesLow = view.acesLow, deck = view.deck) }
+    val hand: Spot? = piles.firstOrNull { it.id.seat == near.seat && it.isHand }?.let { Spot(it, order = order, acesLow = view.acesLow, deck = view.deckOf(it)) }
 
     // A sheet of scores or the lanes say who is at the table anyway, and take all the room there is
     private val across = if ((view.sheet != null || lanes.isNotEmpty()) && seats.count { it.here } == 1) emptyList() else far
@@ -312,8 +313,8 @@ class TablePlan(private val view: TableView, seats: List<SeatUi>, order: HandOrd
     val nearMiddle = Strip(listOf(group(near, PilePlace.InMiddle)))
     val nearTable = atSeats(listOf(near), isLarge = hand?.isSpent != false)
 
-    /** Whether all that lies at its seat goes beside the hand, which it does along with what lies loose. */
-    val isBesideHand: Boolean = hand != null && nearTable.groups.single().spots.any { it.loose }
+    /** Whether all that lies at its seat goes beside the hand, where that is a few cards which are all picture. */
+    val isBesideHand: Boolean = hand != null && hand.deck in Print.sheets && !nearTable.isBare
     val strips: List<Strip> = listOfNotNull(farTable, farSecond, farMiddle, shared, nearMiddle, nearTable.takeUnless { isBesideHand }).filterNot { it.isBare }
 
     /** The height that a board leaves what lies at the seats. */
@@ -359,7 +360,7 @@ class TablePlan(private val view: TableView, seats: List<SeatUi>, order: HandOrd
 
         val owner = (pile.place as? PilePlace.Owned)?.let { place -> seats.firstOrNull { it.seat == place.seat } }
 
-        Spot(pile, covers[pile.id], spokes.map { (other, direction) -> Spoke(other, direction) }, chains.map { (other, direction) -> Chain(other, direction) }, owner = owner, deck = view.deck)
+        Spot(pile, covers[pile.id], spokes.map { (other, direction) -> Spoke(other, direction) }, chains.map { (other, direction) -> Chain(other, direction) }, owner = owner, deck = view.deckOf(pile))
     }
 }
 

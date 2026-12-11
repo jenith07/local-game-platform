@@ -469,6 +469,13 @@ The app reads this file itself, so it holds only symbols made of paths that each
         <path fill="none" stroke="#ffffff" stroke-width="2.2" d="M51.4 12.8Q54.4 9.7 57.3 10.6"/>
     </symbol>
 
+    <symbol id="TheResistance" viewBox="0 0 64 64" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path fill="#1d3936" stroke="#1e1b16" d="M4 32A28 28 0 1 1 60 32A28 28 0 1 1 4 32Z"/>
+        <path fill="none" stroke="#94bdbe" stroke-width="2" d="M9 32A23 23 0 1 1 55 32A23 23 0 1 1 9 32Z"/>
+        <path fill="#94bdbe" stroke="#1e1b16" d="M22 52V38L18 32V22Q18 18.5 21 18.5Q24 18.5 24 22V15.5Q24 12 27.5 12Q31 12 31 15.5V14Q31 10.5 34.5 10.5Q38 10.5 38 14V16.5Q38 13 41.5 13Q45 13 45 16.5V31L41 38V52Z"/>
+        <path fill="none" stroke="#1e1b16" d="M24 22V29M31 15V28M38 16V28M18 32H33Q37 32 37 28.5"/>
+    </symbol>
+
     <symbol id="UltimateTicTacToe" viewBox="0 0 64 64" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path fill="#fbf7ec" stroke="#1e1b16" d="M9 4L55 4Q60 4 60 9L60 55Q60 60 55 60L9 60Q4 60 4 55L4 9Q4 4 9 4Z"/>
         <path fill="none" stroke="#1e1b16" stroke-width="2.6" d="M24 8L24 56M40 8L40 56M8 24L56 24M8 40L56 40"/>

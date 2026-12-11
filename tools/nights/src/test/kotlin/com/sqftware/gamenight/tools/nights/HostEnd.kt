@@ -119,10 +119,10 @@ internal class HostEnd(private val line: Connection, private val world: World) :
 
     private companion object {
         /** What the games call the piles only their owners see, or everyone in a game with no hands, once they are laid out in a row or once it is over. */
-        val OWN = setOf("hand", "passed", "character", "crib")
+        val OWN = setOf("hand", "passed", "character", "crib", "role")
 
         /** What the games call the piles everyone sees, less any number they give one, and those that are turned over in play. */
-        val OPEN = setOf("faceUp", "pile", "winnings", "books", "pairs", "side", "corner", "upcards", "discard", "drawn", "start", "train", "engine", "left", "right", "played", "ahead", "turnedUp", "middle", "laid", "meld", "bid", "taken", "discs", "marks", "die", "color", "board", "purse", "treasury", "lost") + setOf("hole", "lower", "upper", "faceDown", "dice", "forehead")
+        val OPEN = setOf("faceUp", "pile", "winnings", "books", "pairs", "side", "corner", "upcards", "discard", "drawn", "start", "train", "engine", "left", "right", "played", "ahead", "turnedUp", "middle", "laid", "meld", "bid", "taken", "discs", "marks", "die", "color", "board", "purse", "treasury", "lost", "missions", "tokens", "vote") + setOf("hole", "lower", "upper", "faceDown", "dice", "forehead")
     }
 }
 

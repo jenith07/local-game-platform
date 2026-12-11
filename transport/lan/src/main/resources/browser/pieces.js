@@ -1,4 +1,5 @@
 import { DEEDS } from './deeds.js';
+import { PRINTS } from './prints.js';
 import { h } from './dom.js';
 import { keyOf } from './offer.js';
 
@@ -147,26 +148,22 @@ export function drawDie(face, looks = '', { onclick, pressed, place } = {}) {
 /** By which a piece's flight from pile to pile is followed, and known at both ends if its `face` is seen. */
 const followed = (pile, face) => ({ 'data-pile': keyOf(pile.id), 'data-count': pile.pieces.length, 'data-face': face ?? undefined });
 
-/** The decks with nothing in the corners of their cards, as the app's `Deck` has it. */
-export const ALL_FACE = ['DECO', 'COURT'];
+/** What the cards of a pile are of, if not playing cards. */
+export const deckOf = (pile) => pile.deck ?? document.documentElement.dataset.deck;
 
-/** The decks of cards that are all picture, in the order of their columns in a file called after the deck, which ends with the back. */
-export const PRINTS = {
-    COURT: ['DUKE', 'ASSASSIN', 'CAPTAIN', 'AMBASSADOR', 'CONTESSA'],
-};
-
+/** In the order of a deck's pictures in a file called after it, which ends with its back. */
 function printed(deck, print) {
-    const all = [...PRINTS[deck], undefined];
+    const all = [...Object.keys(PRINTS[deck]), undefined];
 
     return h('i', { class: 'picture', style: `background: url(${deck.toLowerCase()}.webp) ${pictureAt(all.indexOf(print), 0, all.length)} / ${all.length * 100}% 100%` });
 }
 
 /** Of a deck other than of playing cards, drawn with what the app's `symbolsOf` names. */
 function drawDeckCard(pile, card, looks, onclick) {
-    const { deck } = document.documentElement.dataset;
+    const deck = deckOf(pile);
     const { print, sign = 'BACK', number = 0, color = '' } = card ?? {};
     const { says, counts } = SIGNS[sign] ?? {};
-    const name = !card ? 'face-down card' : print?.toLowerCase() ?? `${color.toLowerCase()} ${says}${counts ? number : ''}`.trim();
+    const name = !card ? 'face-down card' : PRINTS[deck]?.[print].toLowerCase() ?? `${color.toLowerCase()} ${says}${counts ? number : ''}`.trim();
 
     return h(onclick ? 'button' : 'div', { class: `card printed ${color} ${looks}`, onclick, 'aria-label': name, ...followed(pile, card && name) },
         PRINTS[deck] ? printed(deck, print) : [picture(`${deck}_${sign}${counts ? `_${number}` : ''}${color && sign.startsWith('WILD') ? '_NAMED' : ''}`), color && picture(`${deck}_${color}`)],
@@ -191,7 +188,7 @@ function drawDeed(pile, position, looks = '', onclick = undefined) {
 
 export function drawCard(pile, position, looks = '', onclick = undefined, faces = document.documentElement.dataset.faces) {
     const card = pile.pieces[position];
-    if (document.documentElement.dataset.deck) return drawDeckCard(pile, card, looks, onclick);
+    if (deckOf(pile)) return drawDeckCard(pile, card, looks, onclick);
 
     const joker = isJoker(card);
     const traditional = faces === 'TRADITIONAL';

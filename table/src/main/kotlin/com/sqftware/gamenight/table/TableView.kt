@@ -130,7 +130,8 @@ enum class Glow {
  * are no part of what was bid. [rolls] are how often each of its dice has been rolled, which tells one just rolled from one
  * that was kept, whatever they show. [counts] are how many alike lie at each of its positions, where that is not one. [tally] is what it comes to so far, which is shown large beside it. [glow] is why to look at any
  * of its positions, where an empty cell of a board has the first. [secret] is what its seat sees in place of [pieces] while it
- * peeks, where there is more to see: on the device's screen those lie as anyone nearby may see them.
+ * peeks, where there is more to see: on the device's screen those lie as anyone nearby may see them. [deck] is what its cards are of, where
+ * that is not the table's.
  */
 @Serializable
 data class PileView(
@@ -148,6 +149,7 @@ data class PileView(
     val tally: String = "",
     val glow: Map<Int, Glow> = emptyMap(),
     val secret: List<Piece?> = emptyList(),
+    val deck: Deck? = null,
 ) {
     /** The place along a row of each piece in turn. */
     val places: List<Int> get() = filledPlaces(pieces.size, gaps)
@@ -209,6 +211,11 @@ data class TableView(
     val deck: Deck = Deck.PLAYING,
     val ask: String = "",
 ) {
+    val hasSecrets: Boolean get() = piles.any { it.secret.isNotEmpty() }
+
+    /** What the cards of [pile] are of. */
+    fun deckOf(pile: PileView): Deck = pile.deck ?: deck
+
     /** As its seat sees it while it peeks. */
     val peeked: TableView get() = copy(piles = piles.map { if (it.secret.isEmpty()) it else it.copy(pieces = it.secret) })
 

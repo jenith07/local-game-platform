@@ -2,7 +2,8 @@ import { REACH, chained } from './chain.js';
 import { h } from './dom.js';
 import { bidOn, isNamed, keyOf } from './offer.js';
 import { pegBoard } from './pegs.js';
-import { LOOKS, ORDERS, PRINTS, SUITS, drawCard, drawChips, drawDie, drawPiece, drawStacks, lookOf, orderWords } from './pieces.js';
+import { LOOKS, ORDERS, SUITS, deckOf, drawCard, drawChips, drawDie, drawPiece, drawStacks, lookOf, orderWords } from './pieces.js';
+import { PRINTS } from './prints.js';
 import { slanted } from './slant.js';
 
 const PLACES = ['1st', '2nd', '3rd'];
@@ -425,7 +426,7 @@ export function table({ place, showing, returning }, offer, order, act) {
             h('div', { class: 'controls' },
                 seatName(near),
                 isHidden !== undefined && h('button', { class: 'sort', onclick: act.peek }, isHidden ? 'Peek' : 'Hide'),
-                hand?.pieces.length > 1 && lookOf(hand).isSorted && !PRINTS[view.deck] && h('button', { class: 'sort', onclick: act.sort }, `Sort by ${orderWords(hand)[order === 'suit' ? 'rank' : 'suit']}`),
+                hand?.pieces.length > 1 && lookOf(hand).isSorted && !PRINTS[deckOf(hand)] && h('button', { class: 'sort', onclick: act.sort }, `Sort by ${orderWords(hand)[order === 'suit' ? 'rank' : 'suit']}`),
                 h('span', { class: 'hint', 'aria-live': 'polite' }, hint()),
                 offer.bid && bidder(),
                 h('div', { class: 'buttons' }, buttons()),

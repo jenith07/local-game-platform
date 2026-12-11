@@ -1,7 +1,9 @@
 package com.sqftware.gamenight.ui.table
 
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -13,6 +15,7 @@ import com.sqftware.gamenight.shows
 import com.sqftware.gamenight.table.Deck
 import com.sqftware.gamenight.table.Move
 import com.sqftware.gamenight.table.Notice
+import com.sqftware.gamenight.table.PiecePlace
 import com.sqftware.gamenight.table.PileId
 import com.sqftware.gamenight.table.PileLayout
 import com.sqftware.gamenight.table.PileView
@@ -23,6 +26,7 @@ import com.sqftware.gamenight.table.TableView
 import com.sqftware.gamenight.table.named
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -104,6 +108,28 @@ class SecretsTest {
         compose.settle()
         compose.onNodeWithTag(pileTag(PileId("hand", bea))).performClick()
         assertEquals(listOf<Move>(point, point), link.played)
+    }
+
+    @Test
+    fun aSeatPointsAtItselfByItsNameAndNotByItsSecrets() {
+        val point = Move.Point(ann)
+        val link = show(point)
+
+        repeat(2) {
+            compose.onNodeWithTag(pileTag(hand)).performClick()
+            compose.settle()
+            assertTrue(isSeen)
+        }
+        assertEquals(emptyList<Move>(), link.played)
+
+        compose.onNode(hasText("Ann") and hasClickAction()).performClick()
+        assertEquals(listOf<Move>(point), link.played)
+    }
+
+    @Test
+    fun whatIsPlayedFromSecretsIsNotSeenOnItsWay() {
+        assertNull(view.peeked.inSight(PiecePlace(hand, 1)))
+        assertEquals(PrintedCard(Print.CONTESSA), view.peeked[PiecePlace(hand, 1)])
     }
 
     @Test

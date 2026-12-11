@@ -1,0 +1,93 @@
+<!doctype html>
+<!--
+Draws the cards and tokens of The Resistance, after photos of them, from old portraits in the public domain. Save each row as a picture in
+app/src/main/res/drawable-nodpi, called after its deck: each Print of the deck in turn, and then its back.
+-->
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Michroma&display=block" rel="stylesheet">
+<style>
+    body { margin: 0; width: max-content; font-family: Michroma; }
+    section { display: flex; width: max-content; }
+    section > svg { flex: none; width: 300px; height: 420px; }
+    section:last-of-type > svg { width: 200px; height: 280px; }
+</style>
+<body>
+<svg style="position: absolute; width: 0; height: 0">
+    <filter id="grit" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".9 .35" numOctaves="4" seed="3"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .9 0 0 0 -.28"/></filter>
+    <filter id="cloud" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".025 .05" numOctaves="4" seed="8"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.6 0 0 0 -.65"/></filter>
+    <filter id="cut"><feDropShadow dx=".5" dy=".7" stdDeviation=".5" flood-opacity=".7"/></filter>
+    <symbol id="fist" viewBox="0 0 24 32" overflow="visible">
+        <g stroke="var(--ground, #07100f)" stroke-width="1.1" stroke-linejoin="round"><path d="M5.5 22 4 15V9H21V16L18.5 22V32H7V23Z"/><rect x="3" y="4" width="5" height="10" rx="2.2"/><rect x="7.6" y="2" width="5" height="11" rx="2.2"/><rect x="12.2" y="2.6" width="5" height="10.6" rx="2.2"/><rect x="16.8" y="4.4" width="4.8" height="9.4" rx="2.2"/><path d="M4 13.5Q3 18 6.5 18.5L14 17.5Q16.4 17 16 14.8 15.4 12.8 13 13.2Z"/></g>
+    </symbol>
+    <symbol id="eye" viewBox="-13 -13 26 26" overflow="visible">
+        <path d="M-13 0Q0-13 13 0 0 13-13 0Z"/><circle r="5.6" fill="var(--ground, #0d0504)"/><circle r="2.6"/><path d="M0-12V-8.6M-8-10-6.2-7.2M8-10 6.2-7.2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    </symbol>
+    <clipPath id="inside"><rect x="4.5" y="4.5" width="91" height="131" rx="5"/></clipPath>
+</svg>
+<script>
+const svg = (inner) => `<svg viewBox="0 0 100 140">${inner}</svg>`;
+const bordered = (inner) => svg(`<rect width="100" height="140" fill="#f4f4f1"/><g clip-path="url(#inside)">${inner}</g>`);
+const grit = (opacity) => `<rect width="100" height="140" filter="url(#grit)" opacity="${opacity}"/>`;
+const words = (text, y, size, fill, more = '') => `<text x="50" y="${y}" text-anchor="middle" font-size="${size}" fill="${fill}" ${more}>${text}</text>`;
+
+const SPY = { glow: '#b3190c', id: 'red', mark: '<use href="#eye" x="9" y="9" width="19" height="19" fill="#cd4437"/>' };
+const LOYAL = { glow: '#2f7f86', id: 'teal', mark: '<use href="#fist" x="75" y="9" width="16" height="21" fill="#7fc4bf"/>' };
+
+// `crop` is the part of the portrait that fills a card: how far in, how far down and how wide, in pixels of 1280
+const PEOPLE = [
+    [SPY, 'La Belle Ferronière - Google Arts.jpg', [170, 80, 1010]],
+    [SPY, 'Portrait of a Man by Jan van EyckFXD.jpg', [60, -60, 1180]],
+    [SPY, 'Albrecht Dürer - 1500 self-portrait (High resolution and detail)FXD.jpg', [90, 60, 1100]],
+    [SPY, 'Leonardo da Vinci (1452-1519) - Lady with an Ermine – Portrait of Cecilia Gallerani (ca. 1473–1536) - MNK XII-209 - National Museum Kraków.jpg', [320, 60, 720]],
+    [LOYAL, 'Antonello da Messina 059.jpg', [210, 130, 960]],
+    [LOYAL, 'Antonello da Messina - Portrait of a Man - National Gallery LondonFXD.jpg', [60, -20, 1180]],
+    [LOYAL, '1665 Girl with a Pearl Earring.jpg', [150, -20, 1080]],
+    [LOYAL, 'Rogier van der Weyden - Portrait of a Lady - Google Art ProjectFXD.jpg', [60, -80, 1180]],
+    [LOYAL, 'Tizian 079.jpg', [290, 100, 720]],
+    [LOYAL, 'Raphael - Bindo Altoviti - Google Art Project.jpg', [110, 20, 1120]],
+];
+
+function person([{ glow, id, mark }, art, [x, y, w]]) {
+    const k = 100 / w;
+
+    return bordered(`<rect width="100" height="140" fill="#050607"/>
+        <g style="isolation: isolate"><image href="https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(art)}?width=1280" x="${-x * k}" y="${-y * k}" width="${1280 * k}" style="filter: saturate(.75) contrast(1.15) brightness(.95)"/>
+        <radialGradient id="${id}" cx=".1" cy=".85" r=".95"><stop stop-color="${glow}"/><stop offset="1" stop-color="${glow}" stop-opacity="0"/></radialGradient>
+        <rect width="100" height="140" fill="${glow}" style="mix-blend-mode: soft-light" opacity=".7"/><rect width="100" height="140" fill="url(#${id})" style="mix-blend-mode: screen" opacity=".6"/>
+        <rect width="100" height="140" fill="url(#dark)"/></g>
+        <linearGradient id="dark" x2="0" y2="1"><stop stop-color="#050607" stop-opacity=".9"/><stop offset=".22" stop-color="#050607" stop-opacity="0"/></linearGradient>${mark}`);
+}
+
+const rust = bordered(`<rect width="100" height="140" fill="#574032"/><rect width="100" height="140" filter="url(#cloud)" opacity=".12"/>${grit(.7)}
+    <g fill="none" stroke="#3a2a20" stroke-width=".8"><path d="M27 0V140M50 0V140M73 0V140"/></g><g transform="rotate(27 50 70)"><path d="M-20 60H120V70H-20Z" fill="#17130e"/><path d="${Array.from({ length: 12 }, (_, at) => `M${-18 + at * 12} 60h6l-5 10h-6z`).join('')}" fill="#d8b22c"/></g>${grit(.35)}
+    <g transform="translate(66 106)"><rect width="18" height="17" fill="#e0902a"/><path d="M6 3h6v5h3l-6 6-6-6h3z" fill="#3a2412"/><path d="M0 19h18" stroke="#b8362a" stroke-width="2.4"/></g>`);
+
+const plate = (band, word, emblem) => bordered(`<linearGradient id="steel" x2="1" y2="1"><stop stop-color="#8a8b86"/><stop offset=".5" stop-color="#6d6e69"/><stop offset="1" stop-color="#54554f"/></linearGradient><rect width="100" height="140" fill="url(#steel)"/>${grit(.3)}
+    <path d="M4 8H96V32H74L70 36H30L26 32H4Z" fill="${band}" stroke="#0006"/><path d="M4 11.5H96" stroke="#fff5" stroke-width=".8"/>${words(word, 26.5, 10.5, '#fff', 'textLength="66" lengthAdjust="spacingAndGlyphs" filter="url(#cut)"')}
+    <g transform="translate(50 86)" filter="url(#cut)">${emblem}</g>`);
+
+const success = plate('#264061', 'SUCCESS', '<path d="M20.5-16A26 26 0 1 0 20.5 16" fill="none" stroke="#2f5f9d" stroke-width="7.5"/><path d="M0 0H32" stroke="#2f5f9d" stroke-width="6.5"/><circle r="6.5" fill="#2f5f9d"/>');
+const fail = plate('#6a161b', 'FAIL', '<circle r="26" fill="none" stroke="#a3242b" stroke-width="7"/><path d="M-13-13-5-5M13-13 5-5M-13 13-5 5M13 13 5 5" stroke="#a3242b" stroke-width="6.5"/><g transform="translate(19 19)"><use href="#eye" x="-15" y="-15" width="30" height="30" fill="#14100f" style="--ground: #6d6e69"/><path d="M-6 10v13M1 10v8M7 9v16" stroke="#14100f" stroke-width="1.8" stroke-linecap="round"/></g>');
+const circuit = bordered(`<rect width="100" height="140" fill="#3f5447"/><g fill="none" stroke="#2c3d33" stroke-width="1"><path d="${Array.from({ length: 24 }, (_, at) => `M4 ${8 + at * 5.6}H${at % 5 === 2 ? 60 : 96}`).join('')}"/><path d="M60 19 76 35V70M60 47 70 57V96L84 110M20 140V110L34 96"/></g>${grit(.5)}
+    <g fill="none" stroke="#c3c7bf" stroke-width="3.2" filter="url(#cut)"><circle cx="50" cy="70" r="27"/><path d="M50 36V56M50 84V104M16 70H36M64 70H84"/><path d="M40 64V60H44M56 60H60V64M60 76V80H56M44 80H40V76" stroke-width="2.4"/></g>`);
+
+const slab = (inner) => svg(`<rect width="100" height="140" fill="#a8a7a3"/><rect width="100" height="140" filter="url(#cloud)" opacity=".4"/><g opacity=".5" fill="#6f6d68"><path d="M12 0h5l-1 140h-3zM38 0h2v140h-3zM61 0h4l-2 140h-2zM86 0h3v140h-5z" opacity=".35"/></g>${grit(.55)}<rect x="1" y="1" width="98" height="138" fill="none" stroke="#5d5a55" stroke-width="2"/>${inner}`);
+const approve = slab(`<g fill="none" stroke="#fbfbf8" filter="url(#cut)"><path d="M73 42A31 31 0 1 0 80 68" stroke-width="5"/><path d="M31 54 48 72 86 30" stroke-width="10"/></g>${words('APPROVE', 120, 13, '#fbfbf8', 'textLength="80" lengthAdjust="spacingAndGlyphs" filter="url(#cut)"')}`);
+const reject = slab(`<g fill="none" stroke="#26241b"><circle cx="50" cy="60" r="30" stroke-width="6"/><path d="M24 34 76 86M76 34 24 86" stroke-width="15"/></g>${words('REJECT', 120, 13, '#26241b', 'textLength="70" lengthAdjust="spacingAndGlyphs"')}`);
+const ballot = svg(`<radialGradient id="plum"><stop stop-color="#54435f"/><stop offset="1" stop-color="#2b2233"/></radialGradient><rect width="100" height="140" fill="url(#plum)"/>${grit(.6)}<g fill="none" stroke="#c9bfd0"><circle cx="50" cy="70" r="33" stroke-width="2.4"/><circle cx="50" cy="70" r="20" stroke-width="5"/><circle cx="50" cy="70" r="7" stroke-width="2"/></g><path d="M50 30 56 42H44Z" fill="#c9bfd0"/><rect x="1" y="1" width="98" height="138" fill="none" stroke="#1a1420" stroke-width="2"/>`);
+
+const city = (inner) => svg(`<linearGradient id="night" x2="0" y2="1"><stop stop-color="#16302f"/><stop offset=".45" stop-color="#4c8175"/><stop offset=".75" stop-color="#1d3936"/><stop offset="1" stop-color="#071110"/></linearGradient><rect width="100" height="140" fill="url(#night)"/><rect width="100" height="140" filter="url(#cloud)" opacity=".25"/>
+    <path d="M0 140V62H8V50H17V70H26V38L30 30 34 38V78H45V58H58V82H66V44H78V68H86V54H100V140Z" fill="#0c1c1b" opacity=".85"/><path d="M11 56h2v3h-2zM29 46h2v3h-2zM29 56h2v3h-2zM49 64h2v3h-2zM70 52h2v3h-2zM70 62h2v3h-2zM90 62h2v3h-2z" fill="#bfe6cf" opacity=".7"/>${grit(.35)}${inner}`);
+const glass = '<circle cx="50" cy="74" r="43" fill="#050b0bc0" stroke="#b9d6cd" stroke-width="1.6"/><path d="M15 58A38 38 0 0 1 85 58" fill="none" stroke="#fff3" stroke-width="5"/>';
+const mission = (size, twice) => city(`${glass}<path id="arc" d="M14 46A46 46 0 0 1 86 46" fill="none"/>${words(size, 97, 60, '#f4f7f5', 'style="font-family: Arial; font-weight: 800" filter="url(#cut)"')}<text font-size="${twice ? 6.6 : 10}" fill="#e7efeb" text-anchor="middle"><textPath href="#arc" startOffset="50%">${twice ? 'Two fails required' : 'Mission'}</textPath></text>`);
+const score = (color, ring, emblem) => city(`<circle cx="50" cy="74" r="45" fill="#07090a" stroke="${ring}" stroke-width="3"/><circle cx="50" cy="74" r="39" fill="none" stroke="${ring}" stroke-width=".8"/><use href="#${emblem}" x="20" y="42" width="60" height="64" fill="${color}" filter="url(#cut)"/>`);
+const rifle = svg(`<rect width="100" height="140" fill="#141918"/><radialGradient id="aqua"><stop stop-color="#2f8f8a"/><stop offset="1" stop-color="#2f8f8a" stop-opacity="0"/></radialGradient><rect width="100" height="140" fill="url(#aqua)" opacity=".75"/>${grit(.35)}<path transform="rotate(-52 50 70) translate(-6 46)" fill="#e9ebe6" d="M0 22H6L14 18H32V14H36V9H58V14H62V18H84V20H110V23H84V27H70L68 30H58L60 43H53L49 30H42L37 44H29L33 29H16L8 38H2L0 34ZM40 11V14H54V11Z"/><rect x="1" y="1" width="98" height="138" fill="none" stroke="#000" stroke-width="2"/>`);
+
+const leader = slab(`<path d="M50 14 92 66 50 118 8 66Z" fill="#1f3358" stroke="#e9e7df" stroke-width="4" filter="url(#cut)"/><path d="M50 36 57.6 57.4 80 58 62.3 71.8 68.6 93.4 50 80.8 31.4 93.4 37.7 71.8 20 58 42.4 57.4Z" fill="#e9e7df"/>`);
+
+document.body.insertAdjacentHTML('beforeend', [
+    [...PEOPLE.map(person), rust],
+    [success, fail, circuit],
+    [...[2, 3, 4, 5].map((size) => mission(size)), ...[4, 5].map((size) => mission(size, true)), score('#94bdbe', '#2d6f70', 'fist'), score('#cd4437', '#7d1a12', 'eye'), leader, rifle, approve, reject, ballot],
+].map((row) => `<section>${row.join('')}</section>`).join(''));
+</script>

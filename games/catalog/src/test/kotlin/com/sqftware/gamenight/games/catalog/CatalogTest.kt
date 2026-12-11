@@ -31,6 +31,7 @@ import com.sqftware.gamenight.games.phase10.Phase10
 import com.sqftware.gamenight.games.pig.PassThePigs
 import com.sqftware.gamenight.games.pig.Pig
 import com.sqftware.gamenight.games.ratscrew.RatScrew
+import com.sqftware.gamenight.games.resistance.Resistance
 import com.sqftware.gamenight.games.reversi.Reversi
 import com.sqftware.gamenight.games.rummy.Rummy
 import com.sqftware.gamenight.games.shithead.Shithead
@@ -93,7 +94,7 @@ class CatalogTest {
 
     @Test
     fun theGamesPlayedWithoutTurnsSaySo() {
-        assertEquals(listOf(Bs, Coup, RatScrew, Fs, Slapjack, Snap, Speed, Spoons, Uno, OpenPlay), Catalog.filterNot { it.takesTurns })
+        assertEquals(listOf(Bs, Coup, RatScrew, Fs, Slapjack, Snap, Speed, Spoons, Resistance, Uno, OpenPlay), Catalog.filterNot { it.takesTurns })
     }
 
     @Test

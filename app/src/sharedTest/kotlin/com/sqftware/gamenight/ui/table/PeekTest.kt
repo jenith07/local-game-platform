@@ -186,6 +186,14 @@ class PeekTest {
     }
 
     @Test
+    fun aSecretWaitsForAPeekWhereThereIsOneToTake() {
+        val pile = PileView(table.hand(), "", PileLayout.SPREAD, listOf(null), secret = hand.take(1))
+        val view = TableView(listOf(pile), facts = listOf(Fact("Spy", seats = setOf(Seat(1)), isSecret = true)))
+
+        assertEquals(emptyList<Fact>(), view.seenAlsoBy(emptyList()).facts)
+    }
+
+    @Test
     fun howManyAreAlikeIsHiddenWithTheHandItTellsOf() {
         fun view(vararg hand: Card?) = TableView(listOf(PileView(table.hand(), "", PileLayout.SPREAD, hand.toList(), counts = listOf(1, 2))))
         val mine = view(hand[0], hand[1])

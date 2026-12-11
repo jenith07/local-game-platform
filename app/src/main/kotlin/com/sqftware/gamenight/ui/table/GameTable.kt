@@ -133,7 +133,7 @@ fun GameTable(
     @Composable
     fun NearSeat(width: Dp, tallest: Dp) {
         Controls(plan.near) {
-            if (plan.hand?.pile?.kind == PieceKind.CARD && ui.view.deck !in Print.sheets && onOrder != null) {
+            if (plan.hand?.pile?.kind == PieceKind.CARD && plan.hand.deck !in Print.sheets && onOrder != null) {
                 OrderMark(order.other, plan.hand.pile.pieces.any { it is ColorCard }, onOrder)
             }
         }
@@ -219,8 +219,8 @@ private fun OrderMark(to: HandOrder, colored: Boolean, onOrder: (HandOrder) -> U
 /** The width of a piece below which there is no telling what it is. */
 private val Smallest = 12.dp
 
-/** How many lines what is said of a seat has over [strip]: the more seats there are, the less width each has. */
-private fun TableView.linesOver(strip: Strip) = if (facts.isEmpty()) 1 else strip.groups.size / 2 + 1
+/** How many lines what is said of a seat has over [strip]: the more seats there are, the less width each has. A secret comes and goes with a peek, so it gets no room of its own. */
+private fun TableView.linesOver(strip: Strip) = if (facts.isEmpty() || hasSecrets && facts.all { it.seats.isEmpty() || it.isSecret }) 1 else strip.groups.size / 2 + 1
 
 /** How a seat's name, what is said of it or of the table, and a pile's name are written. */
 internal val Typography.seatName get() = titleMedium.copy(lineHeight = 20.sp)

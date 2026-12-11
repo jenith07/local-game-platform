@@ -3,7 +3,8 @@ import { draw } from './draw.js';
 import { launch } from './launch.js';
 import { Line } from './line.js';
 import { Offer, covers, keyOf } from './offer.js';
-import { ALL_FACE, PRINTS, lookOf } from './pieces.js';
+import { deckOf, lookOf } from './pieces.js';
+import { ALL_FACE, PRINTS } from './prints.js';
 import { roll, rolled } from './roll.js';
 import { sound } from './sound.js';
 
@@ -176,6 +177,9 @@ const isHeardOtherwise = ({ isRolled, isHinged, isCard }) => isRolled || isHinge
 /** What lies on each cell of the board that holds anything, by its key, but for what is heard otherwise. */
 const onBoard = ({ view }) => new Map(view.piles.filter((pile) => pile.place?.type === 'cell' && pile.pieces.length && !isHeardOtherwise(lookOf(pile))).map(({ id, pieces }) => [keyOf(id), pieces]));
 
+/** Kept, since a page that shows none of a picture may let go of it. */
+const sheets = {};
+
 const hasSecrets = (view) => view.piles.some(({ secret }) => secret);
 
 /** What the table shows, as this seat sees it while it peeks, or else without the moves that would tell of what it would see. If it has secrets, `isHidden` says whether they are. */
@@ -190,7 +194,7 @@ function seen() {
 
     return peeking
         ? { ...showing, isHidden, view: { ...view, piles: view.piles.map((pile) => ({ ...pile, pieces: pile.secret ?? pile.pieces })) } }
-        : { ...showing, isHidden, moves: moves.filter((move) => !isSecret(move)) };
+        : { ...showing, isHidden, view: { ...view, facts: view.facts?.filter((fact) => !isHidden || !fact.isSecret) }, moves: moves.filter((move) => !isSecret(move)) };
 }
 
 function offer() {
@@ -208,7 +212,12 @@ function show() {
 
     picked = now?.pick ?? null;
     chosen = now?.score ?? now?.bid ?? null;
-    Object.assign(document.documentElement.dataset, place?.look, { deck: showing?.view.deck ?? '', allFace: ALL_FACE.includes(showing?.view.deck), prints: showing?.view.deck in PRINTS });
+    Object.assign(document.documentElement.dataset, place?.look, { deck: showing?.view.deck ?? '', allFace: ALL_FACE.includes(showing?.view.deck) });
+    const piles = showing?.view.piles ?? [];
+    const hand = piles.find(({ id, layout }) => layout === 'SPREAD' && id.seat === place.seat);
+    document.documentElement.dataset.besideHand = Boolean(hand) && deckOf(hand) in PRINTS;
+    // Fetched before the first card of a deck is in play
+    for (const deck of piles.map(deckOf)) if (deck in PRINTS) sheets[deck] ??= Object.assign(new Image(), { src: `${deck.toLowerCase()}.webp` });
     document.title = showing?.toAct.includes(place.seat) ? 'Your turn · Game Night' : 'Game Night';
     draw(document.getElementById('page'), { ...line.state, showing }, now, { reading, order: order(), medium }, act);
 }

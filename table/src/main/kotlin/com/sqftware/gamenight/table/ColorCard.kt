@@ -21,6 +21,15 @@ enum class Deck(
 
     /** Painted, with whoever sits for it down to the waist. */
     COURT(isAllFace = true),
+
+    /** Which side someone is secretly on. */
+    LOYALTY(isAllFace = true),
+
+    /** How a secret mission goes. */
+    MISSION(isAllFace = true),
+
+    /** Not cards but what lies among them: the missions there are, and the tokens that people are chosen and vote with. */
+    TABLEAU(isAllFace = true),
 }
 
 enum class CardColor {

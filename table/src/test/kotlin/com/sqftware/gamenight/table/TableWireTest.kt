@@ -103,6 +103,15 @@ class TableWireTest {
     }
 
     @Test
+    fun aPileOfAnotherDeckThanTheTableIsWrittenLikeThis() {
+        val pile = PileView(PileId("played"), "", PileLayout.ROW, listOf(null), deck = Deck.MISSION)
+        val written = """{"id":{"name":"played"},"label":"","layout":"ROW","pieces":[null],"deck":"MISSION"}"""
+
+        assertEquals(written, Json.encodeToString(PileView.serializer(), pile))
+        assertEquals(pile, Json.decodeFromString(PileView.serializer(), written))
+    }
+
+    @Test
     fun whatAPileShowsOnlyToOneWhoPeeksIsWrittenLikeThis() {
         val pile = PileView(PileId("hand", Seat(1)), "", PileLayout.SPREAD, listOf(null), secret = listOf(PrintedCard(Print.DUKE)))
         val written = """{"id":{"name":"hand","seat":1},"label":"","layout":"SPREAD","pieces":[null],"secret":[{"type":"print","print":"DUKE"}]}"""

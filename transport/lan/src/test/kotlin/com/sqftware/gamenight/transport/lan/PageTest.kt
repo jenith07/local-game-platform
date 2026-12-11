@@ -50,7 +50,7 @@ class PageTest {
 
         assertEquals("text/html", types[""])
         assertEquals("text/css", types["style.css"])
-        assertTrue("$types", types.keys.containsAll(listOf("main.js", "line.js", "offer.js", "versions.js", "deeds.js", "app.js", "seal.js", "sjcl.js")))
+        assertTrue("$types", types.keys.containsAll(listOf("main.js", "line.js", "offer.js", "versions.js", "deeds.js", "prints.js", "app.js", "seal.js", "sjcl.js")))
         assertEquals(setOf("text/javascript"), types.filterKeys { it.endsWith(".js") }.values.toSet())
     }
 

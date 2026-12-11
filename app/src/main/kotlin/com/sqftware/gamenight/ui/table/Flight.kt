@@ -143,7 +143,7 @@ private fun flight(drawn: Drawn, before: TableView, now: TableView): Flight {
     val isTaking = taken.isNotEmpty() && onBoard
 
     fun legs(some: List<Map.Entry<PiecePlace, PiecePlace>>, span: ClosedFloatingPointRange<Float>) = some.map { (to, from) ->
-        Leg(now[to] ?: before[from], drawn[from], to, span, raised = if (now.isOnBoard(to.pile)) RAISED else 0f)
+        Leg(now[to] ?: before.inSight(from), drawn[from], to, span, raised = if (now.isOnBoard(to.pile)) RAISED else 0f)
     }
 
     // Those taken first, to be drawn under what takes them
@@ -173,9 +173,10 @@ fun Flying(flight: Flight, view: TableView) {
             // Cards that go from one place to one other go as one
             for (leg in flight.legs.associateBy { it.from to if (it.to.pile in squaredUp) it.to.pile else it.to }.values) {
                 val from = leg.from ?: continue
-                val look = view.piles.first { it.id == leg.to.pile }.kind.look
+                val pile = view.piles.first { it.id == leg.to.pile }
+                val look = pile.kind.look
 
-                look.Face(
+                pile.Face(
                     leg.piece,
                     with(LocalDensity.current) { (from.high / look.aspect).toDp() },
                     Modifier

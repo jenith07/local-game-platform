@@ -7,7 +7,6 @@ import com.sqftware.gamenight.table.Move
 import com.sqftware.gamenight.table.PieceKind
 import com.sqftware.gamenight.table.PileLayout
 import com.sqftware.gamenight.table.PilePlace
-import com.sqftware.gamenight.table.Print
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.descriptors.elementDescriptors
@@ -41,12 +40,6 @@ class PageWordsTest {
         assertEquals(CardSign.entries.map { it.name }, Regex("(?m)^ {4}(\\w+):").findAll(signs).map { it.groupValues[1] }.toList())
         assertNamed("pieces.js", listOf(CardColor.entries.joinToString { "'$it'" })) { "const COLORS = [$it];" }
     }
-
-    @Test
-    fun everyDeckWithNothingInTheCornersOfItsCards() = assertNamed("pieces.js", listOf(Deck.entries.filter { it.isAllFace }.joinToString { "'$it'" })) { "const ALL_FACE = [$it];" }
-
-    @Test
-    fun everyPictureOnACard() = assertNamed("pieces.js", Print.sheets.map { (deck, prints) -> "$deck: [${prints.joinToString { "'$it'" }}]" }) { it }
 
     @Test
     fun everyPlaceOfAPile() = assertNamed("table.js", PilePlace.serializer().names()) { "'$it'" }

@@ -19,6 +19,9 @@ data class Pick(val from: PileId, val positions: Set<Int>, val among: List<Piece
 class Offer(view: TableView, moves: List<Move>, picked: Pick? = null, private val live: Collection<Move> = moves, chosen: Move? = null) {
     private val piles = view.piles.associate { it.id to it.pieces }
     private val cells = view.piles.filter { it.place is PilePlace.Cell }.map { it.id }
+
+    /** Those with no secrets, which are touched to look at them. */
+    private val open = view.piles.filter { it.secret.isEmpty() }.map { it.id }
     private val named = view.piles.filter { it.isNamed }.associate { it.id to it.label }
     private val plays = mutableListOf<Move.Play>()
 
@@ -124,7 +127,7 @@ class Offer(view: TableView, moves: List<Move>, picked: Pick? = null, private va
     val touches: Map<PileId, Move> = (buildList<Pair<PileId, Move>> {
         addAll(turned.toList())
         said.forEach { say -> say.at.mapTo(this) { it to say } }
-        piles.keys.forEach { pile -> points[pile.seat]?.let { add(pile to it) } }
+        open.forEach { pile -> points[pile.seat]?.let { add(pile to it) } }
         if (pick == null) {
             takes.filterNot { take -> take in pressed && plays.any { it.to == take.from } }.mapTo(this) { it.from to it }
         }

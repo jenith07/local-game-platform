@@ -34,18 +34,7 @@ class CoupContractTest : DeckGameContract<CoupState, Piece>(Coup) {
     }
 
     @Test
-    fun whatASeatHoldsChangesNothingThatShowsWithoutAPeek() = everyMatch { match, told ->
-        val other = match.state.dealtOtherwise(match.seats)
-
-        for (seat in match.seats) {
-            val (shown, instead) = listOf(match.state, other).map { state ->
-                val view = Coup.view(state, seat)
-                view.copy(piles = view.piles.map { it.copy(secret = emptyList()) }) to Coup.legalMoves(state, seat).filterNot(view::isSecret)
-            }
-
-            assertEquals("$told, $seat", shown, instead)
-        }
-    }
+    fun whatASeatHoldsChangesNothingThatShowsWithoutAPeek() = everyMatch { match, told -> assertAlikeWithoutAPeek(match, match.state.dealtOtherwise(match.seats), told) }
 }
 
 /** Seat a is in turn, with a Duke and a Captain. */

@@ -104,13 +104,16 @@ fun FarSeat(seat: SeatUi, view: TableView, lines: Int, share: Float, clear: Modi
     val away = stringResource(R.string.table_away).takeIf { seat.away }
     val partner = stringResource(R.string.table_partner).takeIf { seat.seat in view.partners }
 
-    val ring = if (onPoint == null) Modifier else Modifier.ringed(Ring, LocalTableColors.current.playable, corner = 12.dp).padding(horizontal = 8.dp)
-
-    Column(modifier.testTag(seatTag(seat.seat)).then(if (onPoint == null) Modifier else Modifier.clickable(onClick = onPoint)), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(clear.then(ring)) { SeatName(seat, partner != null) }
+    Column(modifier.testTag(seatTag(seat.seat)).pointing(onPoint), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(clear.ringed(isPointedAt = onPoint != null)) { SeatName(seat, partner != null) }
         SmallPrint(listOfNotNull(away, partner) + view.factsOf(seat.seat), Modifier.fillMaxWidth(share), lines = lines)
     }
 }
+
+private fun Modifier.pointing(onPoint: (() -> Unit)?) = if (onPoint == null) this else clickable(onClick = onPoint)
+
+@Composable
+private fun Modifier.ringed(isPointedAt: Boolean) = if (isPointedAt) ringed(Ring, LocalTableColors.current.playable, corner = 12.dp, inset = 1.dp).padding(horizontal = 5.dp) else this
 
 /** The room of so many [lines], kept even with nothing to say, so that nothing shifts as that changes. Each of the [facts] has its own where they allow. It shrinks, to more lines than that, before it is cut short. */
 @Composable
@@ -170,9 +173,10 @@ fun ControlRow(seat: SeatUi, ui: TableUi, offer: Offer, onMove: (Move) -> Unit, 
         val says = offer.says.map { Press(wording.of(it.word), offer, it, onMove, lesser = offer.picks || bidding != null) }
         val others = presses(seat, ui, offer, onMove) + listOfNotNull(bidding?.let { Press(wording.of(it.word), offer, it, onMove) })
         val inline = !narrow && fits(says + others, line)
+        val onPoint = offer.points[seat.seat]?.takeIf(offer::isLive)?.let { { onMove(it) } }
 
         // Seats side by side on one phone say their words over their names, and do so in every hand, as a seat that bids does in every round, and one with secrets in every turn
-        Column(Modifier.keepingHeight(shared || bidding != null || ui.view.piles.any { it.secret.isNotEmpty() }, during = ui.view.sheet != null), if (hasFacts) Arrangement.SpaceBetween else Arrangement.Bottom) {
+        Column(Modifier.keepingHeight(shared || bidding != null || ui.view.hasSecrets, during = ui.view.sheet != null), if (hasFacts) Arrangement.SpaceBetween else Arrangement.Bottom) {
             if (hasFacts) {
                 SmallPrint(ui.view.factsOf(seat.seat), Modifier.fillMaxWidth(), TextAlign.Start, lines = if (narrow) 2 else 1)
             }
@@ -187,10 +191,10 @@ fun ControlRow(seat: SeatUi, ui: TableUi, offer: Offer, onMove: (Move) -> Unit, 
 
                 Row(Modifier.height(56.dp), Arrangement.spacedBy(Gap), Alignment.CenterVertically) {
                     ui.peek?.let { PeekButton(it, Modifier.align(Alignment.Bottom)) }
-                    Column(Modifier.weight(1f)) {
+                    Column(Modifier.weight(1f).pointing(onPoint)) {
                         Row(horizontalArrangement = Arrangement.spacedBy(Gap), verticalAlignment = Alignment.CenterVertically) {
                             mark()
-                            SeatName(seat)
+                            Box(Modifier.ringed(isPointedAt = onPoint != null)) { SeatName(seat) }
                         }
                         if (controlled) {
                             Hint(hint(seat, ui, offer))

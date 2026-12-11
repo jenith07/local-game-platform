@@ -104,6 +104,9 @@ private fun TableView.kindOf(place: PiecePlace): PieceKind? = piles.firstOrNull 
 
 operator fun TableView.get(place: PiecePlace): Piece? = piles.firstOrNull { it.id == place.pile }?.pieces?.getOrNull(place.position)
 
+/** What anyone could see at [place], even while its player peeked. */
+fun TableView.inSight(place: PiecePlace): Piece? = this[place].takeIf { piles.none { it.id == place.pile && it.secret.isNotEmpty() } }
+
 private fun TableView.seen(places: List<PiecePlace>): Map<Piece?, List<PiecePlace>> = places.filter { this[it] != null }.groupBy { this[it] }
 
 private fun TableView.places(): List<PiecePlace> = travelPiles.flatMap { pile -> pile.pieces.indices.map { PiecePlace(pile.id, it) } }

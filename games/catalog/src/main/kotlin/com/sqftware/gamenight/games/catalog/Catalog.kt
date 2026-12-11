@@ -31,6 +31,7 @@ import com.sqftware.gamenight.games.phase10.Phase10
 import com.sqftware.gamenight.games.pig.PassThePigs
 import com.sqftware.gamenight.games.pig.Pig
 import com.sqftware.gamenight.games.ratscrew.RatScrew
+import com.sqftware.gamenight.games.resistance.Resistance
 import com.sqftware.gamenight.games.reversi.Reversi
 import com.sqftware.gamenight.games.rummy.Rummy
 import com.sqftware.gamenight.games.shithead.Shithead
@@ -83,6 +84,7 @@ val Catalog: List<Game<*>> = listOf(
     Pig,
     PsychologicalJiuJitsu,
     RatScrew,
+    Resistance,
     Reversi,
     Rummy,
     Shithead,
