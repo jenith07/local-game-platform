@@ -19,6 +19,7 @@ enum class Cue {
     COIN_MOVED,
     GEM_MOVED,
     PIN_MOVED,
+    STONE_MOVED,
 
     /** Several pieces have been taken at once out of a hollow in a board. */
     HANDFUL_TAKEN,
@@ -36,6 +37,7 @@ enum class Cue {
     PIGS_ROLLED,
     KNOCK,
     BUST,
+    BLAST,
     CHEER,
     YOUR_TURN,
     GAME_OVER,

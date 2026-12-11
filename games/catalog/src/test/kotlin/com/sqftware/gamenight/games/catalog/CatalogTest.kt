@@ -16,6 +16,7 @@ import com.sqftware.gamenight.games.flip7.Flip7
 import com.sqftware.gamenight.games.fourinarow.FourInARow
 import com.sqftware.gamenight.games.fs.Fs
 import com.sqftware.gamenight.games.ginrummy.GinRummy
+import com.sqftware.gamenight.games.go.Go
 import com.sqftware.gamenight.games.gofish.GoFish
 import com.sqftware.gamenight.games.golf.Golf
 import com.sqftware.gamenight.games.guesswho.GuessWho
@@ -43,6 +44,7 @@ import com.sqftware.gamenight.games.snap.Snap
 import com.sqftware.gamenight.games.spades.Spades
 import com.sqftware.gamenight.games.speed.Speed
 import com.sqftware.gamenight.games.spoons.Spoons
+import com.sqftware.gamenight.games.stratego.Stratego
 import com.sqftware.gamenight.games.ultimate.UltimateTicTacToe
 import com.sqftware.gamenight.games.uno.Uno
 import com.sqftware.gamenight.games.war.War
@@ -90,8 +92,8 @@ class CatalogTest {
     fun aGameOfTurnsIsPlayedOnOnePhonePassedAroundWhereSeatsHaveSecretsOrASheetToWriteOn() {
         val (passed, open) = Catalog.filter { it.takesTurns }.partition { it.isPassedAround }
 
-        assertEquals(listOf(Backgammon, Blackjack, Checkers, Chess, FourInARow, Golf, Mancala, NoccaNocca, Reversi, UltimateTicTacToe, War), open)
-        assertEquals(listOf(Bridge, Clue, Cribbage, DiceJiuJitsu, Dominoes, Euchre, Flip7, GinRummy, GoFish, GuessWho, Hearts, IndianPoker, Kings, Whist, LiarsDice, Mastermind, MexicanTrain, OldMaid, PassThePigs, Phase10, Pig, PsychologicalJiuJitsu, Rummy, Shithead, ShutTheBox, Spades, Whosit, Yahtzee), passed)
+        assertEquals(listOf(Backgammon, Blackjack, Checkers, Chess, FourInARow, Go, Golf, Mancala, NoccaNocca, Reversi, UltimateTicTacToe, War), open)
+        assertEquals(listOf(Bridge, Clue, Cribbage, DiceJiuJitsu, Dominoes, Euchre, Flip7, GinRummy, GoFish, GuessWho, Hearts, IndianPoker, Kings, Whist, LiarsDice, Mastermind, MexicanTrain, OldMaid, PassThePigs, Phase10, Pig, PsychologicalJiuJitsu, Rummy, Shithead, ShutTheBox, Spades, Stratego, Whosit, Yahtzee), passed)
     }
 
     @Test

@@ -297,9 +297,18 @@ const DYES = ['RED', 'ORANGE', 'YELLOW', 'GREEN', 'BLUE', 'PURPLE', 'WHITE', 'BL
 
 /** One that is not seen is under a lid. */
 function drawOrb(pile, position, looks = '') {
-    const { color } = pile.pieces[position] ?? {};
+    const { color, isMark } = pile.pieces[position] ?? {};
 
-    return h('div', { class: `card man orb ${pile.kind} ${color ? '' : 'lid'} ${looks}`, style: `--dye: ${DYES.indexOf(color)}`, ...followed(pile, color) });
+    return h('div', { class: `card man orb ${pile.kind} ${color ? '' : 'lid'} ${isMark ? 'mark' : ''} ${looks}`, style: `--dye: ${DYES.indexOf(color)}`, ...followed(pile, isMark ? `${color} mark` : color) });
+}
+
+// In the order of their columns in soldiers.webp, where the last is of a back
+const ROLES = ['FLAG', 'SPY', 'SCOUT', 'MINER', 'SERGEANT', 'LIEUTENANT', 'CAPTAIN', 'MAJOR', 'COLONEL', 'GENERAL', 'MARSHAL', 'BOMB', undefined];
+
+function drawSoldier(pile, position, looks = '') {
+    const { color, role } = pile.pieces[position];
+
+    return h('div', { class: `card man soldier ${color} ${looks}`, style: `--role: ${ROLES.indexOf(role)}`, ...followed(pile, `${color} ${role}`) });
 }
 
 /** One that stands in a frame is clicked by its cell, and others for themselves. */
@@ -371,6 +380,8 @@ export const LOOKS = {
     COIN: { called: 'Cards', draw: drawCoin, pile: 'coins' },
     GEM: { called: 'Board', draw: drawOrb, pile: '', pick: 'Click a piece', spoken: ({ color }) => `${color} stone` },
     PIN: { called: 'Board', draw: drawOrb, pile: '', pick: 'Click a piece', spoken: ({ color }) => `${color} peg` },
+    STONE: { called: 'Board', draw: drawOrb, pile: '', pick: 'Click a piece', spoken: ({ color, isMark }) => `${color} ${isMark ? 'mark' : 'stone'}` },
+    SOLDIER: { called: 'Board', draw: drawSoldier, pile: '', pick: 'Click a piece', spoken: ({ color, role = 'piece' }) => `${color} ${role}` },
     PIG: { called: 'Dice', draw: drawPig, pile: 'dice', isRolled: true },
     // Drawn by its board
     PEG: { called: 'Board', pile: '' },

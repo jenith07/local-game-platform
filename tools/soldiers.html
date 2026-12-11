@@ -1,0 +1,81 @@
+<!doctype html>
+<!--
+Draws the pieces of two toy armies, as the old American ones of Stratego look: tablets with a castle's top, stamped in foil.
+Save the picture it shows as app/src/main/res/drawable-nodpi/soldiers.webp: a row for each army, and a column for each
+SoldierRole, and then for the back of any.
+-->
+<body style="margin: 0; background: #6db84a">
+<script type="module">
+// How wide a picture is, and the tablet in it
+const SIZE = 144;
+
+const ARMIES = [
+    { light: '#e0463c', body: '#c2231f', dark: '#7a100e', foil: ['#fff0bf', '#e8c873', '#b8913c'] },
+    { light: '#5a66c8', body: '#2b3a9a', dark: '#141a52', foil: ['#ffffff', '#d5dae2', '#98a2b0'] },
+];
+
+// Each is a figure in a square of 100, where F is foil, and B what is cut out of it
+const face = 'M40 40L66 40C66 46 67 49 69 53L74 60L69 62L70 66L67 68L68 72C67 77 61 77 57 76L58 84L36 86C39 78 36 72 36 64C35 54 36 46 40 40Z';
+const coat = 'M14 100C16 90 28 85 37 82L47 92L58 82C70 85 78 92 80 100Z';
+const eye = 'M60 50L66 49L65 52Z';
+const head = [['F', face], ['F', coat], ['B', eye]];
+const visor = ['F', 'M60 39C72 39 80 43 84 48C76 47 68 46 60 46Z'];
+
+const ROLES = {
+    FLAG: ['', ['F', 'M26 12L32 10L52 96L45 98Z'], ['F', 'M33 16C46 6 56 24 88 14L94 54C64 64 56 44 42 56Z'], ['B', 'M58 22L66 23L70 34L81 34L82 42L72 43L74 53L66 53L64 44L53 46L52 38L62 35Z']],
+    SPY: ['S', ['F', 'M40 34L66 34L68 50L72 58L66 62L66 70L50 78L40 70C36 58 37 44 40 34Z'], ['F', 'M36 32L38 2L68 2L69 32L84 36C84 40 22 40 22 36Z'], ['B', 'M37 25L69 25L69 30L37 30Z'], ['B', 'M52 45L68 44L68 49L54 51Z'], ['F', 'M10 100L26 60L46 82L56 82L82 54L90 100Z'], ['B', 'M50 84L53 84L55 100L48 100Z']],
+    SCOUT: ['2', ...head, ['F', 'M32 42L27 36L31 30L26 24L33 20L32 12L40 12L43 5L50 10L57 4L61 11L69 9L69 17L77 20L73 27L78 33L73 38L74 43Z'], ['B', 'M34 35L73 35L73 38L34 38Z'], ['F', 'M66 50L98 42L99 51L67 56Z'], ['B', 'M80 45L82 45L83 54L81 54Z']],
+    MINER: ['3', ...head, ['F', 'M30 44C28 14 72 10 74 40L88 46L88 49L28 48Z'], ['B', 'M62 18A8 8 0 1 1 61.9 18Z'], ['F', 'M62 22A4 4 0 1 1 61.9 22Z'], ['F', 'M4 46C10 30 22 26 32 28C24 34 20 40 22 48L16 92L10 92L14 50C10 48 8 46 4 46Z']],
+    SERGEANT: ['4', ...head, ['F', 'M32 46C28 28 44 22 58 24C70 24 78 18 82 12C86 26 80 40 70 43Z'], ['B', 'M34 40L72 36L72 39L34 43Z'], ['F', 'M82 12L92 18L88 30L84 28Z'], ['B', 'M20 96L28 90L36 96L36 99L28 94L20 99Z']],
+    LIEUTENANT: ['5', ...head, ['F', 'M24 30C26 14 74 10 84 28L70 42L37 43Z'], visor, ['B', 'M36 36L72 34L71 38L37 40Z'], ['B', 'M54 24A5 5 0 1 1 53.9 24Z']],
+    CAPTAIN: ['6', ...head, ['F', 'M36 44L34 8L70 8L68 44Z'], visor, ['F', 'M66 -4A8 8 0 1 1 65.9 -4Z'], ['B', 'M35 14L69 14L69 17L35 17Z'], ['B', 'M36 24C46 36 58 36 68 22L68 26C60 40 44 40 36 28Z']],
+    MAJOR: ['7', ...head, ['F', 'M36 44C38 30 32 18 24 8L82 4C74 16 68 30 69 44Z'], visor, ['F', 'M72 8C70 -8 84 -14 90 -2C84 -2 80 2 78 8Z'], ['B', 'M46 22L60 20L56 34L50 34Z'], ['B', 'M37 39L69 38L69 41L37 42Z'], ['B', 'M62 64C66 63 70 64 74 67C69 68 65 68 62 67Z']],
+    COLONEL: ['8', ...head, ['F', 'M34 44C32 24 68 22 70 42Z'], visor, ['F', 'M22 66C8 36 20 -2 56 -4C76 -4 84 10 82 24C72 8 50 10 42 26C34 40 32 54 22 66Z'], ['B', 'M24 46C22 30 34 12 52 8C38 16 30 30 28 48Z'], ['B', 'M36 37L70 36L70 39L36 40Z']],
+    GENERAL: ['9', ...head, ['F', 'M6 46C20 4 80 -2 98 40C74 30 34 34 6 46Z'], ['B', 'M50 14A8 8 0 1 1 49.9 14Z'], ['F', 'M50 18A4 4 0 1 1 49.9 18Z'], ['B', 'M54 66C60 60 70 62 78 70C68 72 60 72 54 69Z'], ['B', 'M14 92L30 90L30 93L14 96Z']],
+    MARSHAL: ['10', ...head, ['F', 'M18 48C20 22 48 4 86 10C88 26 80 38 70 42C52 38 34 40 18 48Z'], ['B', 'M24 43C30 28 52 14 82 14C56 20 38 30 30 41Z'], ['F', 'M34 22C20 8 22 -10 42 -16C36 -8 40 2 50 6Z'], ['F', 'M48 8C38 -6 46 -18 64 -18C56 -12 56 -2 62 6Z'], ['F', 'M84 100L96 62L101 64L92 100Z'], ['B', 'M16 92L32 88L32 91L16 96Z'], ['B', 'M62 88L78 92L78 96L62 91Z']],
+    BOMB: ['', ['F', 'M50 34A33 33 0 1 1 49.9 34Z'], ['F', 'M38 24L62 24L62 40L38 40Z'], ['F', 'M48 26C46 8 58 2 72 6L71 11C60 8 52 12 53 26Z'], ['F', 'M78 -6L80 3L89 1L83 8L91 13L81 14L80 23L75 15L67 18L71 10L65 4L74 4Z'], ['B', 'M28 62C30 50 40 44 48 44C40 50 34 56 32 66Z']],
+    BACK: null,
+};
+
+function tablet({ light, body, dark, foil }, figure, id) {
+    const shape = 'M20 12h18v10h14v-10h22v10h14v-10h18q4 0 4 4v108q0 8 -8 8h-78q-8 0 -8 -8v-108q0 -4 4 -4z';
+    const move = 'translate(8 1)';
+    const part = ([kind, d], off, color) => `<path d="${d}" transform="translate(${off} ${off})" fill="${kind === 'F' ? color : body}"/>`;
+    const [mark, ...parts] = figure ?? [];
+    const stamped = !figure ? `
+        <path d="M32 42h62v78h-62z" fill="none" stroke="${dark}" stroke-width="3" opacity=".5"/><path d="M34 44h62v78h-62z" fill="none" stroke="${light}" stroke-width="2" opacity=".45"/>
+        ${[52, 68, 84, 100].map((y, row) => `<path d="M36 ${y + 14}h54M${row % 2 ? 50 : 63} ${y}v14${row % 2 ? `M76 ${y}v14` : ''}" stroke="${dark}" stroke-width="2.4" opacity=".42" fill="none"/>`).join('')}` : `
+        <g transform="translate(${mark ? 37 : 25} ${mark ? 57 : 40}) scale(${mark ? .68 : .8})">${parts.map((each) => part(each, 1.6, dark)).join('')}${parts.map((each) => part(each, 0, `url(#foil${id})`)).join('')}</g>
+        ${[[1.6, dark], [0, `url(#foil${id})`]].map(([off, color]) => `<text x="${21 + off}" y="${60 + off}" font-family="Oswald, Impact, 'Arial Narrow', sans-serif" font-weight="700" font-size="46" letter-spacing="-1" fill="${color}">${mark}</text>`).join('')}`;
+
+    return `
+        <defs>
+            <linearGradient id="foil${id}" x1="0" y1="0" x2="1" y2="1">${foil.map((color, at) => `<stop offset="${at / 2}" stop-color="${color}"/>`).join('')}</linearGradient>
+            <linearGradient id="body${id}" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="${light}"/><stop offset=".3" stop-color="${body}"/><stop offset="1" stop-color="${body}"/></linearGradient>
+            <filter id="soft${id}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter>
+        </defs>
+        <g transform="${move}">
+            <path d="${shape}" transform="translate(4 5)" opacity=".5" filter="url(#soft${id})"/>
+            <path d="${shape}" transform="translate(3 3)" fill="${dark}"/>
+            <path d="${shape}" fill="url(#body${id})" stroke="${dark}" stroke-width="1.5"/>
+            <path d="M18.5 120V16q0 -2 2 -2.5h16M54 13.500h18M90 13.500h15" fill="none" stroke="#fff" stroke-width="2" opacity=".45"/>
+            ${stamped}
+        </g>`;
+}
+
+const roles = Object.values(ROLES);
+const drawing = ARMIES.flatMap((army, row) => roles.map((figure, column) => `<svg x="${column * SIZE}" y="${row * SIZE}" width="${SIZE}" height="${SIZE}" viewBox="0 0 144 144">${tablet(army, figure, `${row}x${column}`)}</svg>`)).join('');
+const [width, height] = [roles.length * SIZE, ARMIES.length * SIZE];
+
+const sheet = new Image();
+sheet.src = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">${drawing}</svg>`)}`;
+await sheet.decode();
+
+const canvas = document.createElement('canvas');
+[canvas.width, canvas.height] = [width, height];
+canvas.getContext('2d').drawImage(sheet, 0, 0);
+
+const picture = new Image();
+picture.src = canvas.toDataURL('image/webp', .9);
+document.body.append(picture);
+</script>

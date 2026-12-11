@@ -18,7 +18,7 @@ tasks.processResources {
         into("browser")
     }
     from(rootDir.resolve("sounds/raw")) {
-        include("dice_*.ogg", "tile_*.ogg", "checker_*.ogg", "chips_*.ogg", "flap_*.ogg", "pigs_*.ogg", "coin_*.ogg", "gem_*.ogg", "pin_*.ogg", "handful_*.ogg", "knock_*.ogg", "bust_*.ogg", "cheer_*.ogg", "taken_*.ogg", "turned_*.ogg", "dropped_*.ogg", "game_over.ogg")
+        include("dice_*.ogg", "tile_*.ogg", "checker_*.ogg", "chips_*.ogg", "flap_*.ogg", "pigs_*.ogg", "coin_*.ogg", "gem_*.ogg", "pin_*.ogg", "stone_*.ogg", "blast_*.ogg", "handful_*.ogg", "knock_*.ogg", "bust_*.ogg", "cheer_*.ogg", "taken_*.ogg", "turned_*.ogg", "dropped_*.ogg", "game_over.ogg")
         into("browser")
     }
 }

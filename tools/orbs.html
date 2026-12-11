@@ -60,6 +60,19 @@ const MAKES = {
         shade: .75,
         glow: 0,
     },
+    // Slate, which is dull, or shell, with the lines it grew by
+    STONE: {
+        seen(dye, n) {
+            const lit = Math.max(dot(n, LIGHT), 0);
+            if (dye[0] < .1) return dye.map((each) => each * .8 + .012 + .07 * lit ** 3 + .05 * Math.max(dot(n, HALF), 0) ** 12);
+
+            const lines = Math.sin((n[0] * .8 + n[1] * .5 + n[0] * n[0] * .25) * 26) * .5 + .5;
+
+            return mix(dye.map((each) => each * (.72 + .26 * lit) * (1 - .07 * lines)), [1, 1, 1], Math.max(dot(n, HALF), 0) ** 24 * .7);
+        },
+        shade: .6,
+        glow: 0,
+    },
 };
 
 function seen({ seen: facing, shade, glow }, dye, x, y) {

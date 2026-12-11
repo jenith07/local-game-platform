@@ -88,7 +88,11 @@ fun Modifier.dragging(drag: Drag, piles: List<Pair<PileView, DpRect>>, size: DpS
             // A slip over a tower is no drag to what is behind it
             val isSlip = last.position in box.toRect() && drag.by.getDistance() < box.width.toPx() / 2
             val on = if (!isDropped) null else if (isSlip) pile else under(last.position) { it is Touch.Whole }?.first
-            val to = now[on?.id] as? Touch.Whole
+            val to: (() -> Unit)? = when (val found = now[on?.id]) {
+                is Touch.Whole -> found.onTouch
+                is Touch.Pieces if on != null && found.offer.swap(on.id, on.pieces.lastIndex) != null -> { { found.onTouch(on.pieces.lastIndex) } }
+                else -> null
+            }
 
             if (to == null) {
                 drag.putBack()
@@ -96,7 +100,7 @@ fun Modifier.dragging(drag: Drag, piles: List<Pair<PileView, DpRect>>, size: DpS
                 if (picked != null && on != pile) touch()?.onTouch?.invoke(moves)
             } else {
                 drag.isDropped = true
-                to.onTouch()
+                to()
             }
         }
     }

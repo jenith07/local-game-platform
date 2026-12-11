@@ -5,7 +5,10 @@ import kotlinx.serialization.Serializable
 
 /** Something that lies on a table. */
 @Serializable
-sealed interface Piece
+sealed interface Piece {
+    /** As it is seen by everyone, where someone else sees it as [other], or not at all. */
+    fun seenAlsoAs(other: Piece?): Piece? = takeIf { other != null }
+}
 
 /**
  * What every piece of a pile is, which can be told even from those whose faces are not seen. One that [isRolled] is so where it lies,
@@ -37,6 +40,8 @@ enum class PieceKind(val isRolled: Boolean = false, val isHinged: Boolean = fals
 
     /** All of one pile, which is a board with tracks of holes for them. */
     PEG,
+    STONE,
+    SOLDIER,
 }
 
 @Serializable
@@ -138,10 +143,10 @@ data class Domino(val first: Int, val second: Int) : Piece {
 @SerialName("checker")
 data class Checker(val color: PieceColor, val crowned: Boolean = false, val under: PieceColor? = null) : Piece
 
-/** A round piece with a domed top. The [PieceKind] of its pile says what it is made of. */
+/** A round piece with a domed top. The [PieceKind] of its pile says what it is made of. A small one that [isMark] only says whose a place is. */
 @Serializable
 @SerialName("orb")
-data class Orb(val color: Dye) : Piece
+data class Orb(val color: Dye, val isMark: Boolean = false) : Piece
 
 /** A numbered tile that is hinged in its place, where it stands up or has been shut. */
 @Serializable
@@ -188,6 +193,40 @@ enum class ChessRole {
 
     /** As a player says it. */
     val word = capitalized(name)
+}
+
+/** A soldier of a toy army, or whatever else is in it. One whose [role] is not known is seen from behind. */
+@Serializable
+@SerialName("soldier")
+data class Soldier(val color: Dye, val role: SoldierRole? = null) : Piece {
+    override fun seenAlsoAs(other: Piece?): Soldier = copy(role = role.takeIf { it == (other as? Soldier)?.role })
+}
+
+/** From the lowest up, with what has no rank at either end. */
+enum class SoldierRole {
+    FLAG,
+    SPY,
+    SCOUT,
+    MINER,
+    SERGEANT,
+    LIEUTENANT,
+    CAPTAIN,
+    MAJOR,
+    COLONEL,
+    GENERAL,
+    MARSHAL,
+    BOMB,
+    ;
+
+    /** As a player says it. */
+    val word = capitalized(name)
+
+    /** As it is marked with its rank, if it has any. */
+    val mark: String get() = when (this) {
+        FLAG, BOMB -> ""
+        SPY -> "S"
+        else -> "$ordinal"
+    }
 }
 
 /** A blank die, to stack into towers. */

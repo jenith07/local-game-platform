@@ -9,7 +9,7 @@ import kotlin.random.Random
  * Of numbers to bid, it says a low one: bids left to chance come to more than there is to take. Of dice or tricks it bids few too, or
  * says something else, as to call the last bid, and mostly passes if it can. Before any of that, it mostly lays what it can, as many cards at once as it
  * can, in the rows in the middle of the table or where those are to be. Where its cards are said to be of a rank, they mostly are, if it has any. It
- * swaps cards about half as often as it could, so as to be done with it. It mostly rolls dice again while it can, and keeps
+ * swaps cards, or turns pieces on a board, about half as often as it could, so as to be done with it. It mostly rolls dice again while it can, and keeps
  * any but all of them. On a board it moves while it can, and only now and then says anything, which is never to end the game early, but where it could also end its turn it soon does.
  */
 fun Snapshot.sensibleMove(random: Random): Move? {
@@ -28,13 +28,13 @@ fun Snapshot.sensibleMove(random: Random): Move? {
         return roll.copy(kept = roll.kept.shuffled(random).drop(1).filter { random.nextBoolean() }.sorted())
     }
 
-    val settled = moves.filterNot { it is Move.Swap }
+    val cells = view.piles.filter { it.place is PilePlace.Cell }.mapTo(mutableSetOf()) { it.id }
+    val settled = moves.filterNot { it is Move.Swap || it is Move.Flip && it.from in cells }
     if (settled.isNotEmpty() && settled.size < moves.size && random.nextBoolean()) {
         return settled.random(random)
     }
 
     val plays = moves.filterIsInstance<Move.Play>()
-    val cells = view.piles.filter { it.place is PilePlace.Cell }.map { it.id }
     val onBoard = plays.filter { it.to in cells }
     if (onBoard.isNotEmpty()) {
         if (endTurn in moves && random.nextBoolean()) return endTurn

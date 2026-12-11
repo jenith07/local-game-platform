@@ -81,7 +81,7 @@ addEventListener('pointerdown', (down) => {
         const { left, right, top, bottom, width } = cell.getBoundingClientRect();
         const isSlip = up.clientX > left && up.clientX < right && up.clientY > top && up.clientY < bottom && Math.hypot(up.clientX - down.clientX, up.clientY - down.clientY) < width / 2;
         const to = up.type === 'pointerup' && (isSlip ? cell : cellAt(up.clientX, up.clientY));
-        const goes = to?.matches?.('button.whole');
+        const goes = to?.matches?.('button.whole') || to && to !== cell && moverOf(to)?.matches('.swap');
 
         cell.classList.remove('dragged');
         setTimeout(() => lay(cell, 0, 0), goes ? DROPPED : 0);

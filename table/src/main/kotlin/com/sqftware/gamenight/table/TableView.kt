@@ -121,6 +121,12 @@ enum class Shade {
 
     /** Holes in molded plastic, for a peg in each, or four small ones for as many. */
     PEGHOLE,
+
+    /** On a wooden board, where two lines cross. */
+    CROSSING,
+
+    /** On a map of open country, where anything that is not a cell is water. */
+    FIELD,
 }
 
 /** A board with a picture printed on all of it, so many cells across and down, of which only those in use need be piles. */
@@ -189,6 +195,9 @@ enum class Sound {
 
     /** Of one that came off. What is said with it is said large. */
     CHEER,
+
+    /** Of something that has blown up. */
+    BLAST,
 }
 
 /**

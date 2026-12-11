@@ -20,29 +20,33 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-private fun painted(edge: Long, aspect: Float, @DrawableRes picture: Int) = Ground(Color(edge), aspect = aspect) { Modifier.paint(painterResource(picture), contentScale = ContentScale.FillBounds) }
+private fun painted(edge: Long, aspect: Float, @DrawableRes picture: Int, hides: Boolean = false) =
+    Ground(Color(edge), aspect = aspect, hides = hides) { Modifier.paint(painterResource(picture), contentScale = ContentScale.FillBounds) }
 
 private val pits = painted(0xFFCFAE7C, 0.9f, R.drawable.pits)
 private val pegholes = painted(0xFF7A3F2D, 0.72f, R.drawable.pegholes)
+private val field = painted(0xFF4A5878, 1f, R.drawable.field, hides = true)
+private val crossings = mapOf(9 to R.drawable.crossings9, 13 to R.drawable.crossings13, 19 to R.drawable.crossings19).mapValues { (_, picture) -> painted(0xFFB98A3C, 1f, picture, hides = true) }
 
-/** The board that is a picture and has cells like this, as tools/boards.html draws it, if it is one. */
-internal val Shade.pictured: Ground? get() = when (this) {
+/** The board that is a picture and has so many [columns] of cells like this, as tools/boards.html draws it, if it is one. */
+internal fun Shade.pictured(columns: Int): Ground? = when (this) {
     Shade.PIT -> pits
     Shade.PEGHOLE -> pegholes
+    Shade.FIELD -> field
+    Shade.CROSSING -> crossings[columns]
     else -> null
 }
 
-/** How much of the height of its cell a hollow takes up, and one of those strewn over it, one of four there, and any other. */
+/** How much of the height of its cell a hollow takes up, and one of those strewn over it, and one of four there. */
 private const val HOLLOW = 0.88f
 private const val STREWN = 0.3f
 private const val OF_FOUR = 0.42f
-private const val ALONE = 0.9f
 
 /** The angle that lays each farther in than the last and clear of it, as the seeds of a sunflower are. */
 private const val APART = 2.4f
 
-/** Where its pieces lie in the [box] of their [cell], on a board that is a picture: strewn over a hollow, two by two, or in the middle. */
-internal fun PileView.spreadOver(box: DpRect, cell: PilePlace.Cell): Spread = when (layout) {
+/** Where its pieces lie in the [box] of their [cell], on a board that is a picture: strewn over a hollow, two by two, or in the middle, where one is to [fill] so much of it. */
+internal fun PileView.spreadOver(box: DpRect, cell: PilePlace.Cell, fill: Float): Spread = when (layout) {
     PileLayout.HEAP -> {
         val margin = box.height * (1 - HOLLOW) / 2
         // Of one as wide as it is high there is more than that at its sides
@@ -67,7 +71,7 @@ internal fun PileView.spreadOver(box: DpRect, cell: PilePlace.Cell): Spread = wh
         box.spread(box.height * OF_FOUR) { DpOffset(if (it % 2 == 0) -off else off, if (it < 2) -off else off) }
     }
 
-    else -> box.spread(box.height * ALONE) { DpOffset.Zero }
+    else -> box.spread(box.height * fill) { DpOffset.Zero }
 }
 
 /** Each piece lies so far from the middle. */

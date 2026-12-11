@@ -184,6 +184,15 @@ class TableWireTest {
     }
 
     @Test
+    fun aPileOfSoldiersIsWrittenLikeThis() {
+        val pile = PileView(PileId("a1"), "a1", PileLayout.STACK, listOf(Soldier(Dye.RED, SoldierRole.SPY), Soldier(Dye.BLUE)), PilePlace.Cell(0, 9, Shade.FIELD), kind = PieceKind.SOLDIER)
+        val written = """{"id":{"name":"a1"},"label":"a1","layout":"STACK","pieces":[{"type":"soldier","color":"RED","role":"SPY"},{"type":"soldier","color":"BLUE"}],"place":{"type":"cell","column":0,"row":9,"shade":"FIELD"},"kind":"SOLDIER"}"""
+
+        assertEquals(written, Json.encodeToString(PileView.serializer(), pile))
+        assertEquals(pile, Json.decodeFromString(PileView.serializer(), written))
+    }
+
+    @Test
     fun aFlapIsWrittenLikeThis() {
         val pile = PileView(PileId("tile7"), "Tile 7", PileLayout.STACK, listOf(Flap(7, isUp = false)), PilePlace.Cell(6, 0), kind = PieceKind.FLAP)
         val written = """{"id":{"name":"tile7"},"label":"Tile 7","layout":"STACK","pieces":[{"type":"flap","number":7,"isUp":false}],"place":{"type":"cell","column":6,"row":0},"kind":"FLAP"}"""

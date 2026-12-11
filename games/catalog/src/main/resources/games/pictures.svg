@@ -205,6 +205,18 @@ The app reads this file itself, so it holds only symbols made of paths that each
         <path fill="#c0362c" stroke="none" d="M41 32C41 31.3 41.6 30.7 42.3 30.7C43 30.7 43.6 31.3 43.6 32C43.6 32.7 43 33.3 42.3 33.3C41.6 33.3 41 32.7 41 32Z"/>
     </symbol>
 
+    <symbol id="Go" viewBox="0 0 64 64" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path fill="#dcb062" stroke="#1e1b16" d="M6 5L58 5Q60 5 60 7L60 57Q60 59 58 59L6 59Q4 59 4 57L4 7Q4 5 6 5Z"/>
+        <path fill="none" stroke="#1e1b16" stroke-width="1.4" d="M11 11L11 53M11 11L53 11M21.5 11L21.5 53M11 21.5L53 21.5M32 11L32 53M11 32L53 32M42.5 11L42.5 53M11 42.5L53 42.5M53 11L53 53M11 53L53 53"/>
+        <path fill="#26262a" stroke="#1e1b16" stroke-width="1.4" d="M27 21.5C27 18.7 29.2 16.5 32 16.5C34.8 16.5 37 18.7 37 21.5C37 24.3 34.8 26.5 32 26.5C29.2 26.5 27 24.3 27 21.5Z"/>
+        <path fill="#26262a" stroke="#1e1b16" stroke-width="1.4" d="M16.5 32C16.5 29.2 18.7 27 21.5 27C24.3 27 26.5 29.2 26.5 32C26.5 34.8 24.3 37 21.5 37C18.7 37 16.5 34.8 16.5 32Z"/>
+        <path fill="#26262a" stroke="#1e1b16" stroke-width="1.4" d="M37.5 32C37.5 29.2 39.7 27 42.5 27C45.3 27 47.5 29.2 47.5 32C47.5 34.8 45.3 37 42.5 37C39.7 37 37.5 34.8 37.5 32Z"/>
+        <path fill="#f6f3ec" stroke="#1e1b16" stroke-width="1.4" d="M27 32C27 29.2 29.2 27 32 27C34.8 27 37 29.2 37 32C37 34.8 34.8 37 32 37C29.2 37 27 34.8 27 32Z"/>
+        <path fill="#f6f3ec" stroke="#1e1b16" stroke-width="1.4" d="M27 42.5C27 39.7 29.2 37.5 32 37.5C34.8 37.5 37 39.7 37 42.5C37 45.3 34.8 47.5 32 47.5C29.2 47.5 27 45.3 27 42.5Z"/>
+        <path fill="#f6f3ec" stroke="#1e1b16" stroke-width="1.4" d="M37.5 42.5C37.5 39.7 39.7 37.5 42.5 37.5C45.3 37.5 47.5 39.7 47.5 42.5C47.5 45.3 45.3 47.5 42.5 47.5C39.7 47.5 37.5 45.3 37.5 42.5Z"/>
+        <path fill="#26262a" stroke="#1e1b16" stroke-width="1.4" d="M16.5 42.5C16.5 39.7 18.7 37.5 21.5 37.5C24.3 37.5 26.5 39.7 26.5 42.5C26.5 45.3 24.3 47.5 21.5 47.5C18.7 47.5 16.5 45.3 16.5 42.5Z"/>
+    </symbol>
+
     <symbol id="GoFish" viewBox="0 0 64 64" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path fill="#f6b25e" stroke="#1e1b16" d="M25.5 29.6C29.2 19.3 40.5 19.3 45.2 30.5Z"/>
         <path fill="#f6b25e" stroke="#1e1b16" d="M29.2 52.2C31.1 60.6 38.6 60.6 40.5 51.2Z"/>
@@ -520,6 +532,14 @@ The app reads this file itself, so it holds only symbols made of paths that each
         <path fill="#d9e0e4" stroke="#1e1b16" d="M48.8 25.8L34.1 55.4C31.7 60.9 37.1 63.3 39.6 57.8L51.7 27.1Z"/>
         <path fill="#d9e0e4" stroke="#1e1b16" d="M46.2 14.8C48.7 9 54.3 5.8 58.6 7.7C62.9 9.6 64.3 15.9 61.7 21.7C59.1 27.5 53.5 30.7 49.3 28.7C45 26.8 43.6 20.6 46.2 14.8Z"/>
         <path fill="none" stroke="#ffffff" stroke-width="2.2" d="M51.4 12.8Q54.4 9.7 57.3 10.6"/>
+    </symbol>
+
+    <symbol id="Stratego" viewBox="0 0 64 64" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path fill="#2b3a9a" stroke="#1e1b16" d="M34 8L39 8L39 12L43 12L43 8L49 8L49 12L53 12L53 8L58 8L58 42L34 42Z"/>
+        <path fill="#d5dae2" stroke="#1e1b16" stroke-width="1.4" d="M39.5 30C39.5 26.4 42.4 23.5 46 23.5C49.6 23.5 52.5 26.4 52.5 30C52.5 33.6 49.6 36.5 46 36.5C42.4 36.5 39.5 33.6 39.5 30Z"/>
+        <path fill="none" stroke="#d5dae2" d="M46 23.5Q46 18 51 18"/>
+        <path fill="#c2231f" stroke="#1e1b16" d="M6 20L11 20L11 24L15 24L15 20L21 20L21 24L25 24L25 20L30 20L30 54L6 54Z"/>
+        <path fill="#e8c873" stroke="#e8c873" stroke-width="2" d="M14 28L14 49M14 29L26 29L23 33L26 37L14 37Z"/>
     </symbol>
 
     <symbol id="UltimateTicTacToe" viewBox="0 0 64 64" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

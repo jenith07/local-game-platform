@@ -16,9 +16,10 @@ data class Pick(val from: PileId, val positions: Set<Int>, val among: List<Piece
  * before they were what they are. Only those that are [live] can be made yet, but what a touch means follows from them all, and so
  * never from its timing. The browser's page works out the same in `offer.js`.
  */
-class Offer(view: TableView, moves: List<Move>, picked: Pick? = null, private val live: Collection<Move> = moves, chosen: Move? = null) {
+class Offer(view: TableView, moves: List<Move>, picked: Pick? = null, live: Collection<Move> = moves, chosen: Move? = null) {
+    private val live = live.toSet()
     private val piles = view.piles.associate { it.id to it.pieces }
-    private val cells = view.piles.filter { it.place is PilePlace.Cell }.map { it.id }
+    private val cells = view.piles.filter { it.place is PilePlace.Cell }.mapTo(mutableSetOf()) { it.id }
     private val named = view.piles.filter { it.isNamed }.associate { it.id to it.label }
     private val plays = mutableListOf<Move.Play>()
 
@@ -134,7 +135,7 @@ class Offer(view: TableView, moves: List<Move>, picked: Pick? = null, private va
     /** The piles that a touch now lifts. */
     val lifting: Set<PileId> = lifts - ready.keys - touches.keys
 
-    fun isLive(move: Move): Boolean = live.any { it == move || it.covers(move) }
+    fun isLive(move: Move): Boolean = move in live || live.any { it.covers(move) }
 
     /** A bid of each face or suit there is to bid on, from low to high. */
     val bidKinds: List<Bid> get() = bids.keys.distinctBy { it.copy(count = 1) }.sortedBy { it.face ?: it.suit?.ordinal ?: Suit.entries.size }

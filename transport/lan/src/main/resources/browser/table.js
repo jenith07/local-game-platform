@@ -47,7 +47,7 @@ const plain = (text) => text?.replace(/[♣♦♥♠]/g, '$&\uFE0E');
 export const isWide = matchMedia('(orientation: landscape)');
 
 // The boards that are pictures, by the shade of their cells
-const PICTURED = { PIT: 'painted pits', PEGHOLE: 'painted pegholes' };
+const PICTURED = { PIT: 'painted pits', PEGHOLE: 'painted pegholes', FIELD: 'painted field', CROSSING: 'painted crossings' };
 
 /** Where one of a heap lies in a hollow, which may be a long one, from the middle of it to its edge, as the app's PicturedBoard has it. */
 function strewn(index, { column, row, columns, rows }) {
@@ -154,7 +154,7 @@ export function table({ place, showing, returning }, offer, { order, notes }, ac
         if (offer.lifts.has(key)) return [offer.pick?.from === key ? 'whole picked' : 'whole can', () => act.lift(key)];
         if (!offer.sources.has(key)) return [];
 
-        const looks = offer.isPicked(key, position) ? 'picked' : offer.canPlay(key, position) ? 'can' : 'dim';
+        const looks = offer.isPicked(key, position) ? 'picked' : offer.swap(key, position) ? 'can swap' : offer.canPlay(key, position) ? 'can' : 'dim';
         return [looks, offer.canTouch(key, position) ? () => act.touch(key, position) : undefined];
     }
 
@@ -284,7 +284,7 @@ export function table({ place, showing, returning }, offer, { order, notes }, ac
 
         const sort = printed ? `printed ${view.board.toLowerCase()}` : isChoosing ? 'choices' : slant ? 'slanted' : PICTURED[cells[0].place.shade] ?? (isLong ? 'long' : cells.some(({ kind }) => kind === 'FLAP') ? 'box' : cells.some(({ place }) => place.shade.endsWith('_TRAY')) ? 'tray' : cells.some(({ place }) => place.shade === 'MARQUEE') ? 'poster' : 'squares');
 
-        return h('div', { class: `board ${sort} ${isTurned ? 'turned' : ''}`, style: style({ columns, rows, ...slant?.size }) }, slant?.sheet(cells), cells.map(cell));
+        return h('div', { class: `board ${sort} across-${columns} ${isTurned ? 'turned' : ''}`, style: style({ columns, rows, ...slant?.size }) }, slant?.sheet(cells), cells.map(cell));
     }
 
     /** A pile with those around it, if any. */

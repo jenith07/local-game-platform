@@ -68,9 +68,11 @@ class DeviceCues(private val window: View) : Cues, AutoCloseable {
         Cue.COIN_MOVED -> listOf(R.raw.coin_1)
         Cue.GEM_MOVED -> listOf(R.raw.gem_1)
         Cue.PIN_MOVED -> listOf(R.raw.pin_1)
+        Cue.STONE_MOVED -> listOf(R.raw.stone_1)
         Cue.HANDFUL_TAKEN -> listOf(R.raw.handful_1)
         Cue.KNOCK -> listOf(R.raw.knock_1)
         Cue.BUST -> listOf(R.raw.bust_1)
+        Cue.BLAST -> listOf(R.raw.blast_1)
         // It starts with a moment of silence, for the piece that took it to land
         Cue.PIECE_TAKEN -> listOf(R.raw.taken_1, R.raw.taken_2, R.raw.taken_3)
         Cue.PIECE_TURNED -> listOf(R.raw.turned_1, R.raw.turned_2, R.raw.turned_3)

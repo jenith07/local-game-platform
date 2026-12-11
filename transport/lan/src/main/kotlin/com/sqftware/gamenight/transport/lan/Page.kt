@@ -40,8 +40,10 @@ private val FILES = mapOf(
     "table.js" to ContentType.Text.JavaScript,
 )
 
+private val PICTURES = listOf("blocks", "court", "crossings9", "crossings13", "crossings19", "field", "headshots", "mansion", "orbs", "pegholes", "picturecardback", "picturecards", "pigs", "pits", "soldiers", "tokens")
+
 private val RECORDINGS = listOf("dice", "chips").flatMap { name -> (1..6).map { "${name}_$it.ogg" } } + (1..4).map { "tile_$it.ogg" } +
-    listOf("checker", "flap", "pigs", "taken", "turned", "dropped").flatMap { name -> (1..3).map { "${name}_$it.ogg" } } + listOf("coin_1.ogg", "gem_1.ogg", "pin_1.ogg", "handful_1.ogg", "knock_1.ogg", "bust_1.ogg", "cheer_1.ogg", "game_over.ogg")
+    listOf("checker", "flap", "pigs", "taken", "turned", "dropped").flatMap { name -> (1..3).map { "${name}_$it.ogg" } } + listOf("coin_1.ogg", "gem_1.ogg", "pin_1.ogg", "stone_1.ogg", "blast_1.ogg", "handful_1.ogg", "knock_1.ogg", "bust_1.ogg", "cheer_1.ogg", "game_over.ogg")
 
 /**
  * What the browsers at a table are given: the [pictures] on cards and of games, as SVG, and the Android app they could have instead, its
@@ -77,7 +79,7 @@ fun Route.page(browsers: Browsers) {
 
     FILES.forEach { (file, type) -> send(file, type) }
     RECORDINGS.forEach { send(it, ContentType.Audio.OGG) }
-    listOf("blocks.webp", "court.webp", "headshots.webp", "mansion.webp", "orbs.webp", "pegholes.webp", "picturecardback.webp", "picturecards.webp", "pigs.webp", "pits.webp", "tokens.webp").forEach { send(it, ContentType.Image.WEBP) }
+    PICTURES.forEach { send("$it.webp", ContentType.Image.WEBP) }
     send("jost.ttf", ContentType.Font.Ttf)
     send("/pictures.svg", ContentType.Image.SVG) { browsers.pictures.toByteArray() }
     serve("/versions.js", ContentType.Text.JavaScript) { "export const versions = { protocol: $PROTOCOL, wire: $TABLE_WIRE };\n" }
